@@ -1,0 +1,95 @@
+import { Component, inject, Inject, OnInit } from '@angular/core';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { CommonModule } from '@angular/common';
+import { MessageModule } from 'primeng/message';
+import { PasswordModule } from 'primeng/password';
+import { AuthService } from '../../../../core/services/auth.service';
+import { email } from '@angular/forms/signals';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MessageService } from 'primeng/api';
+import { Router } from '@angular/router';
+import { ResponseError } from '../../models/auth.model';
+
+@Component({
+  selector: 'app-login-component',
+  imports: [
+    CardModule,
+    InputTextModule,
+    FormsModule,
+    ButtonModule,
+    ReactiveFormsModule,
+    CommonModule,
+    MessageModule,
+    PasswordModule,
+  ],
+  templateUrl: './login-component.html',
+  styleUrls: ['./login-component.css'],
+  // providers: [MessageService]
+})
+export class LoginComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private messageService = inject(MessageService);
+  private router = inject(Router);
+
+  loginForm: FormGroup = new FormGroup({});
+
+  ngOnInit() {
+    this.loginForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required]],
+    });
+  }
+
+  getErrorMessage(field: string): string {
+    const control = this.loginForm.get(field);
+
+    if (control?.untouched && !control?.dirty) {
+      return '';
+    }
+
+    if (control?.hasError('required')) {
+      return 'Debes ingresar un valor';
+    }
+    if (control?.hasError('email')) {
+      return 'Correo electrónico no válido';
+    }
+    return '';
+  }
+
+  login() {
+    if (this.loginForm.valid) {
+      this.authService.login(this.loginForm.value).subscribe({
+        next: (response) => {
+
+          this.authService.setSession(response);
+
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Inicio de sesión exitoso',
+            detail: '¡Has iniciado sesión correctamente!',
+          });
+
+
+        },
+        error: (error: HttpErrorResponse) => {
+          const errorResponse = error.error as ResponseError;
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error de inicio de sesión',
+            detail: errorResponse?.message || 'Ocurrió un error al iniciar sesión.',
+          });
+        },
+      });
+    } else {
+      this.loginForm.markAllAsTouched();
+    }
+  }
+
+  toRegister() {
+    this.router.navigate(['/auth/register']);
+  }
+}
