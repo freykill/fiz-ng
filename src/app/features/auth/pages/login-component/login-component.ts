@@ -12,6 +12,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { ResponseError } from '../../models/auth.model';
+import { BlockUIModule } from 'primeng/blockui';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 @Component({
   selector: 'app-login-component',
@@ -24,7 +26,9 @@ import { ResponseError } from '../../models/auth.model';
     CommonModule,
     MessageModule,
     PasswordModule,
-  ],
+    BlockUIModule,
+    ProgressSpinnerModule,
+],
   templateUrl: './login-component.html',
   styleUrls: ['./login-component.css'],
   // providers: [MessageService]
@@ -36,6 +40,7 @@ export class LoginComponent implements OnInit {
   private router = inject(Router);
 
   loginForm: FormGroup = new FormGroup({});
+  isLoading = false;
 
   ngOnInit() {
     this.loginForm = this.fb.group({
@@ -60,20 +65,23 @@ export class LoginComponent implements OnInit {
     return '';
   }
 
-  login() {
+  async login() {
     if (this.loginForm.valid) {
+      this.isLoading = true;
+
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Espera 1 segundo
+
+
       this.authService.login(this.loginForm.value).subscribe({
         next: (response) => {
-
           this.authService.setSession(response);
-
           this.messageService.add({
             severity: 'success',
             summary: 'Inicio de sesión exitoso',
             detail: '¡Has iniciado sesión correctamente!',
           });
-
-
+          this.isLoading = false;
+          this.router.navigate(['/principal']);
         },
         error: (error: HttpErrorResponse) => {
           const errorResponse = error.error as ResponseError;
@@ -82,6 +90,7 @@ export class LoginComponent implements OnInit {
             summary: 'Error de inicio de sesión',
             detail: errorResponse?.message || 'Ocurrió un error al iniciar sesión.',
           });
+          this.isLoading = false;
         },
       });
     } else {

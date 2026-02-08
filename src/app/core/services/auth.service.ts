@@ -19,27 +19,35 @@ export class AuthService {
     return this.http.post<RegisterResponse>(`${this.baseUrl}/auth/register`, payload);
   }
 
-
   // Guarda los tokens en localStorage
   setSession(loginResponse: LoginResponse): void {
-    localStorage.setItem('accessToken', loginResponse.data.accessToken);
-    localStorage.setItem('refreshToken', loginResponse.data.refreshToken);
+    localStorage.setItem('currentSession', JSON.stringify(loginResponse));
   }
 
   // Obtiene el accessToken
   getAccessToken(): string | null {
-    return localStorage.getItem('accessToken');
+
+    const session = localStorage.getItem('currentSession');
+    if (session) {
+      const parsedToken = JSON.parse(session);
+      return parsedToken.data.accessToken;
+    }
+    return null;
   }
 
   // Obtiene el refreshToken
   getRefreshToken(): string | null {
-    return localStorage.getItem('refreshToken');
+    const session = localStorage.getItem('currentSession');
+    if (session) {
+      const parsedSession = JSON.parse(session);
+      return parsedSession.data.refreshToken;
+    }
+    return null;
   }
 
   // Elimina los tokens (cierra sesión)
   logout(): void {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('currentSession');
   }
 
   // Verifica si el usuario está autenticado

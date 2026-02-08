@@ -1,6 +1,7 @@
 
+  <p-blockui  [blocked]="isLoading" />
 
-  <div class="flex flex-col md:w-md w-[90vw] ">
+  <div #pnl class="flex flex-col md:w-md w-[90vw] ">
     <!-- <p class="text-xl ml-2 mb-1 font-bold">Bienvenido a Fiz</p> -->
     <p-card>
 
@@ -31,7 +32,7 @@
 
       <div class="mt-5 flex">
         <button pButton type="button" class="w-full" (click)="login()">
-          <i class="pi pi-check" pButtonIcon></i>
+          <i class="pi"  [ngClass]="{' pi-spin pi-spinner' : isLoading , 'pi-check' : !isLoading}"></i>
           <span pButtonLabel>Iniciar sesión</span>
         </button>
       </div>

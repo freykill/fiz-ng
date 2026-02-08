@@ -32,6 +32,11 @@ export interface LoginResponse {
   data: {
     accessToken: string;
     refreshToken: string;
+    users: {
+      userId: number;
+      name: string;
+      email: string;
+    }
   };
 }
 
