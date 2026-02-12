@@ -1,18 +1,34 @@
-<div class="w-full h-full p-5 flex flex-col gap-5">
-
-  <div class="flex items-center gap-3">
-    <i class="pi pi-home text-fiz-primary"></i>
-    <p class="text-sm font-bold">Home</p>
+<div class="w-full h-full p-6 flex flex-col gap-3 border-r border-gray-200">
+  <div class="text-gray-500 text-xs w-50">
+    <h1 class="text-lg font-bold">BIEVENIDO</h1>
+    <p>Aqui podras navegar por las diferentes secciones de la aplicación</p>
   </div>
 
-  <div class="flex items-center gap-3">
-    <i class="pi pi-chart-bar text-fiz-primary"></i>
-    <p class="text-sm font-bold">Dashboard</p>
-  </div>
+  <ng-container *ngFor="let item of menu; let idx = index">
+    <div
+      class="flex text-sm items-center gap-2 cursor-pointer py-2 text-gray-400 rounded transition-all font-semibold hover:text-blue-500"
+      [ngClass]="{ 'text-blue-500! font-bold!': contieneRuta(item.children) }"
+      (click)="item.children ? toggleSubmenu(idx) : null"
+    >
+      <i class="pi" [ngClass]="item.icon"></i>
+      <span>{{ item.label }}</span>
+      <i
+        *ngIf="item.children"
+        class="pi pi-angle-down ml-auto transition-transform duration-200"
+        [ngClass]="expandedIndex === idx ? 'rotate-180' : ''"
+      ></i>
+    </div>
 
-  <div class="flex items-center gap-3">
-    <i class="pi pi-cog text-fiz-primary"></i>
-    <p class="text-sm font-bold">Settings</p>
-  </div>
-
+    <div *ngIf="item.children && expandedIndex === idx" class="gap-1 text-sm flex flex-col transition-all w-50">
+      <div
+        *ngFor="let child of item.children"
+        (click)="navigateTo(child.route)"
+        class="flex items-center text-gray-500 gap-2 cursor-pointer py-1 hover:bg-blue-100 rounded pl-5 transition-all"
+        [ngClass]="{ 'bg-blue-100 text-blue-500! font-bold': currentRuta === child.route }"
+      >
+        <i class="pi" [ngClass]="child.icon"></i>
+        <span class="">{{ child.label }}</span>
+      </div>
+    </div>
+  </ng-container>
 </div>

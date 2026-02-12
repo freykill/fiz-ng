@@ -9,9 +9,8 @@ export interface RegisterRequest {
   password: string;
 }
 
-
 export interface ResponseError {
-  success:boolean;
+  success: boolean;
   message: string;
 }
 
@@ -25,7 +24,6 @@ export interface RegisterResponse {
   };
 }
 
-
 export interface LoginResponse {
   success: boolean;
   message: string;
@@ -36,7 +34,12 @@ export interface LoginResponse {
       userId: number;
       name: string;
       email: string;
-    }
+    };
   };
 }
 
+export interface Response<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}

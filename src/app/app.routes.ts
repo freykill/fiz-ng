@@ -12,6 +12,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadChildren: () => import('./features/business/business.routes').then((m) => m.BusinessRoutes),
   },
+
+  {
+    path: 'notfound',
+    canActivate: [authGuard],
+    loadComponent: () => import('./notfound.component').then((m) => m.NotFoundComponent),
+  },
+
   {
     path: '',
     redirectTo: 'principal',
@@ -19,6 +26,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'principal',
-  }
+    redirectTo: 'notfound',
+  },
 ];

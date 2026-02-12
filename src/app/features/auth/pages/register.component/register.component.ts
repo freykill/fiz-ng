@@ -55,7 +55,6 @@ export class RegisterComponent {
 
       this.authService.register({ name, email, password }).subscribe({
         next: (response) => {
-
           this.messageService.add({
             severity: 'success',
             summary: 'Registro exitoso',
@@ -65,7 +64,6 @@ export class RegisterComponent {
           this.toLogin();
         },
         error: (error) => {
-
           const errorResponse = error.error as ResponseError;
 
           this.messageService.add({

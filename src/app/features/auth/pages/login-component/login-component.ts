@@ -1,4 +1,4 @@
-import { Component, inject, Inject, OnInit } from '@angular/core';
+import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -28,12 +28,12 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
     PasswordModule,
     BlockUIModule,
     ProgressSpinnerModule,
-],
+  ],
   templateUrl: './login-component.html',
   styleUrls: ['./login-component.css'],
   // providers: [MessageService]
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
@@ -47,6 +47,10 @@ export class LoginComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]],
     });
+  }
+
+  ngOnDestroy() {
+    this.isLoading = false;
   }
 
   getErrorMessage(field: string): string {
@@ -69,18 +73,20 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.valid) {
       this.isLoading = true;
 
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Espera 1 segundo
-
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // Espera 1 segundo
 
       this.authService.login(this.loginForm.value).subscribe({
-        next: (response) => {
+        next: async (response) => {
+          this.isLoading = false;
           this.authService.setSession(response);
+
           this.messageService.add({
             severity: 'success',
             summary: 'Inicio de sesión exitoso',
             detail: '¡Has iniciado sesión correctamente!',
           });
-          this.isLoading = false;
+          await new Promise((resolve) => setTimeout(resolve, 1000)); // Espera 1 segundo
+
           this.router.navigate(['/principal']);
         },
         error: (error: HttpErrorResponse) => {

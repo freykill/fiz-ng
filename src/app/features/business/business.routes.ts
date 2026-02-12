@@ -5,6 +5,20 @@ export const BusinessRoutes: Routes = [
   {
     path: '',
     component: BusinessLayoutComponent,
-    children: [],
+    children: [
+      {
+        path: 'usuarios',
+        loadComponent: () => import('./pages/usuarios-component/usuarios-component').then((m) => m.UsuariosComponent),
+      },
+      {
+        path: 'categories',
+        loadComponent: () => import('./pages/categories/categories').then((m) => m.CategoriesComponent),
+      },
+      {
+        path: '',
+        redirectTo: 'usuarios',
+        pathMatch: 'full',
+      },
+    ],
   },
 ];

@@ -18,7 +18,7 @@ export const AuthRoutes: Routes = [
         path: '',
         pathMatch: 'full',
         redirectTo: 'login',
-      }
+      },
     ],
   },
 ];

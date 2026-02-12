@@ -1,0 +1,40 @@
+import { inject, Injectable } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from '../../features/auth/models/auth.model';
+import { Observable } from 'rxjs';
+import { CategoriesModel } from '../../features/business/models/categories.mode';
+import { ResponseGeneric } from '../common/response.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class BusinessService {
+  private readonly baseUrl = environment.apiBaseUrl;
+  private http = inject(HttpClient);
+
+  // Categorías
+  createCategory(payload: any): Observable<ResponseGeneric<CategoriesModel>> {
+    return this.http.post<ResponseGeneric<CategoriesModel>>(`${this.baseUrl}/categories/`, payload);
+  }
+
+  getCategories(type?: string): Observable<ResponseGeneric<CategoriesModel[]>> {
+    let params = new HttpParams();
+    if (type) {
+      params = params.set('type', type);
+    }
+    return this.http.get<ResponseGeneric<CategoriesModel[]>>(`${this.baseUrl}/categories/`, { params });
+  }
+
+  getCategoryById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/categories/${id}`);
+  }
+
+  updateCategory(id: number, payload: any): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/categories/${id}`, payload);
+  }
+
+  deleteCategory(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.baseUrl}/categories/${id}`);
+  }
+}

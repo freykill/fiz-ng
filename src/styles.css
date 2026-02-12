@@ -1,49 +1,48 @@
 /* You can add global styles to this file, and also import other style files */
 
-@import "tailwindcss";
-@import "primeicons/primeicons.css";
-
+@import 'tailwindcss';
+@import 'primeicons/primeicons.css';
 
 @theme {
   /* Brand */
-  --color-fiz-primary: #2563eb;       /* blue 600 */
-  --color-fiz-primary-dark: #1e40af;  /* blue 800 */
-  --color-fiz-secondary: #14b8a6;     /* teal 500 */
-  --color-fiz-accent: #7c3aed;        /* violet 600 */
+  --color-fiz-primary: #2563eb; /* blue 600 */
+  --color-fiz-primary-dark: #1e40af; /* blue 800 */
+  --color-fiz-secondary: #14b8a6; /* teal 500 */
+  --color-fiz-accent: #7c3aed; /* violet 600 */
 
   /* Neutrals (Light) */
-  --color-fiz-bg: #f8fafc;            /* slate 50 */
-  --color-fiz-surface: #ffffff;       /* cards */
-  --color-fiz-surface-2: #f1f5f9;     /* subtle sections */
-  --color-fiz-ink: #0f172a;           /* slate 900 */
-  --color-fiz-muted: #475569;         /* slate 600 */
-  --color-fiz-muted-2: #64748b;       /* slate 500 */
-  --color-fiz-border: #e2e8f0;        /* slate 200 */
+  --color-fiz-bg: #f8fafc; /* slate 50 */
+  --color-fiz-surface: #ffffff; /* cards */
+  --color-fiz-surface-2: #f1f5f9; /* subtle sections */
+  --color-fiz-ink: #0f172a; /* slate 900 */
+  --color-fiz-muted: #475569; /* slate 600 */
+  --color-fiz-muted-2: #64748b; /* slate 500 */
+  --color-fiz-border: #e2e8f0; /* slate 200 */
   --color-fiz-border-strong: #cbd5e1; /* slate 300 */
 
   /* Neutrals (Dark) */
   --color-fiz-bg-dark: #0b1220;
-  --color-fiz-surface-dark: #0f172a;      /* slate 900 */
-  --color-fiz-surface-2-dark: #111c33;    /* custom */
-  --color-fiz-ink-dark: #e5e7eb;          /* gray 200 */
-  --color-fiz-muted-dark: #94a3b8;        /* slate 400 */
-  --color-fiz-muted-2-dark: #64748b;      /* slate 500 */
-  --color-fiz-border-dark: #1f2a37;       /* gray-ish */
-  --color-fiz-border-strong-dark: #334155;/* slate 700 */
+  --color-fiz-surface-dark: #0f172a; /* slate 900 */
+  --color-fiz-surface-2-dark: #111c33; /* custom */
+  --color-fiz-ink-dark: #e5e7eb; /* gray 200 */
+  --color-fiz-muted-dark: #94a3b8; /* slate 400 */
+  --color-fiz-muted-2-dark: #64748b; /* slate 500 */
+  --color-fiz-border-dark: #1f2a37; /* gray-ish */
+  --color-fiz-border-strong-dark: #334155; /* slate 700 */
 
   /* Status */
-  --color-fiz-success: #16a34a;       /* green 600 */
-  --color-fiz-success-bg: #dcfce7;    /* green 100 */
-  --color-fiz-warning: #f59e0b;       /* amber 500 */
-  --color-fiz-warning-bg: #fef3c7;    /* amber 100 */
-  --color-fiz-danger: #dc2626;        /* red 600 */
-  --color-fiz-danger-bg: #fee2e2;     /* red 100 */
-  --color-fiz-info: #0284c7;          /* sky 600 */
-  --color-fiz-info-bg: #e0f2fe;       /* sky 100 */
+  --color-fiz-success: #16a34a; /* green 600 */
+  --color-fiz-success-bg: #dcfce7; /* green 100 */
+  --color-fiz-warning: #f59e0b; /* amber 500 */
+  --color-fiz-warning-bg: #fef3c7; /* amber 100 */
+  --color-fiz-danger: #dc2626; /* red 600 */
+  --color-fiz-danger-bg: #fee2e2; /* red 100 */
+  --color-fiz-info: #0284c7; /* sky 600 */
+  --color-fiz-info-bg: #e0f2fe; /* sky 100 */
 
   /* Focus / rings */
   --color-fiz-ring: #2563eb;
-  --color-fiz-ring-dark: #60a5fa;     /* blue 400 */
+  --color-fiz-ring-dark: #60a5fa; /* blue 400 */
 
   /* Table tokens (admin UI) */
   --color-fiz-table-header: #f1f5f9;
@@ -53,4 +52,9 @@
   --color-fiz-table-header-dark: #0b1220;
   --color-fiz-table-row-dark: #0f172a;
   --color-fiz-table-row-alt-dark: #111c33;
+}
+
+.color-custom .p-colorpicker-preview {
+  width: 42px;
+  height: 42px;
 }

@@ -3,20 +3,27 @@ import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './sidebar/sidebar';
 import { ToolbarComponent } from './toolbar/toolbar';
 import { CommonModule } from '@angular/common';
+import { Toast } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
-  imports: [RouterOutlet, SidebarComponent, ToolbarComponent, CommonModule],
+  imports: [RouterOutlet, SidebarComponent, ToolbarComponent, CommonModule, Toast, ConfirmDialogModule],
   selector: 'business-layout',
   template: `
-    <div class="bg-gray-100 w-screen h-screen flex flex-col">
+    <div class=" w-screen h-screen flex flex-col">
+      <p-toast></p-toast>
+      <p-confirmdialog />
 
-      <app-toolbar [isSidebarOpen]="isSidebarOpen" (toggleSidebar)="toggleSidebar()" ></app-toolbar>
+      <app-toolbar [isSidebarOpen]="isSidebarOpen" (toggleSidebar)="toggleSidebar()"></app-toolbar>
+
       <div class="flex-1 flex relative ">
+        <app-sidebar
+          class="bg-white transition-all z-50 duration-300 overflow-hidden md:static fixed h-screen md:h-auto md:opacity-100 opacity-90"
+          [ngClass]="{ 'w-60 ': isSidebarOpen, 'w-0 ': !isSidebarOpen }"
+        ></app-sidebar>
 
-        <app-sidebar class="bg-white h-screen transition-all duration-300 overflow-hidden md:static fixed md:opacity-100 opacity-80" [ngClass]="{ 'w-58 ': isSidebarOpen, 'w-0 ': !isSidebarOpen }"></app-sidebar>
-
-        <main  class="flex-1 overflow-auto bg-amber-400 p-4">
-        <router-outlet></router-outlet>
+        <main class="flex-1 overflow-auto p-10">
+          <router-outlet></router-outlet>
         </main>
       </div>
     </div>
@@ -28,9 +35,7 @@ export class BusinessLayoutComponent implements OnInit {
 
   ngOnInit() {}
 
-  toggleSidebar(){
+  toggleSidebar() {
     this.isSidebarOpen = !this.isSidebarOpen;
   }
-
-
 }

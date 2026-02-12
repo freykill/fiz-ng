@@ -1,0 +1,70 @@
+<p-dialog [modal]="true" [(visible)]="viewDialogForm" [style]="{ width: '30rem' }" (onHide)="close()">
+  <ng-template #header>
+    <div class="flex flex-col gap-2">
+      <h4 class="text-lg font-semibold">{{categorieSelected ? 'Editar Categoria' : 'Nueva Categoria'}}</h4>
+      <p class="text-gray-600 text-sm">Completa la informacion de la {{categorieSelected ? 'la' : 'nueva'}} categoria</p>
+    </div>
+  </ng-template>
+
+  <form action="" [formGroup]="formCategorias" class="grid gap-3">
+    <div class="flex flex-col gap-1">
+      <label for="categoryName">Nombre de la categoría</label>
+      <input type="text" formControlName="name" id="categoryName" pInputText placeholder="Ejemplo: Alimentos" />
+      @if (getMessage('name')) {
+        <span class="text-xs pl-1 text-red-600">{{ getMessage('name') }}</span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="categoryType">Tipo de categoría</label>
+      <p-select
+        formControlName="type"
+        [options]="optionsCategories"
+        optionLabel="name"
+        optionValue="code"
+        [appendTo]="'body'"
+        id="categoryType"
+        placeholder="Selecciona una categoría"
+      />
+      @if (getMessage('type')) {
+        <span class="text-xs pl-1 text-red-600">{{ getMessage('type') }}</span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="categoryColor">Color de la categoría</label>
+      <div class="flex gap-2">
+        <input
+          type="text"
+          class="flex-1"
+          id="categoryColor"
+          pInputText
+          [value]="formCategorias.get('color')?.value"
+          placeholder="#22c55e"
+          disabled
+        />
+        <p-colorpicker class="color-custom" formControlName="color" appendTo="body" id="categoryColorPicker" />
+      </div>
+      @if (getMessage('color')) {
+        <span class="text-xs pl-1 text-red-600">{{ getMessage('color') }}</span>
+      }
+    </div>
+
+    <!-- colores sugeridos  -->
+    <div class="flex flex-wrap gap-3">
+      @for (color of colorHexCodes; track color) {
+        <div
+          (click)="selectColor(color)"
+          [style]="{ 'background-color': color }"
+          class="w-8 h-8 rounded-lg hover:scale-105 transition-all cursor-pointer"
+          title="{{ color }}"
+        ></div>
+      }
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" (click)="close()" />
+    <p-button [label]="categorieSelected ? 'Actualizar' : 'Guardar'" (click)="save()" />
+  </ng-template>
+</p-dialog>
