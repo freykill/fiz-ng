@@ -8,16 +8,29 @@ import { CategoriesModel } from '../../models/categories.mode';
 import { BusinessService } from '../../../../core/services/business.service';
 import { MessageService } from 'primeng/api';
 import { CategoriesList } from "./components/categories-list/categories-list";
-import { BehaviorSubject, catchError, combineLatest, map, Observable, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, finalize, map, Observable, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
 
 import { TooltipModule } from 'primeng/tooltip';
 import { InputText } from "primeng/inputtext";
+import { BlockUIModule } from 'primeng/blockui';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 
 
 @Component({
   selector: 'app-categories',
-  imports: [SelectButtonModule, CommonModule, FormsModule, ButtonDirective, CategoriesFormComponent, CategoriesList, TooltipModule, InputText],
+  imports: [
+    SelectButtonModule,
+    CommonModule,
+    FormsModule,
+    ButtonDirective,
+    CategoriesFormComponent,
+    CategoriesList,
+    TooltipModule,
+    InputText,
+    BlockUIModule,
+    ProgressSpinnerModule
+],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
@@ -29,7 +42,9 @@ export class CategoriesComponent implements OnInit {
   viewDialogForm = false;
 
   categories$!: Observable<CategoriesModel[]>;
+  private categoriesSource$!: Observable<CategoriesModel[]>;
   categorieSelected: CategoriesModel | null = null;
+  isLoading = false;
 
   stateOptions: any[] = [
     { label: 'Ingresos', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
@@ -39,6 +54,8 @@ export class CategoriesComponent implements OnInit {
 
   private refreshTrigger$ = new BehaviorSubject<void>(undefined);
   private typeFilter$ = new BehaviorSubject<string>(this.currentType);
+
+  private searchTerm$ = new BehaviorSubject<string>('');
 
   newCategoria() {
     this.viewDialogForm = true;
@@ -51,18 +68,32 @@ export class CategoriesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.categories$ = combineLatest([this.refreshTrigger$, this.typeFilter$]).pipe(
-      switchMap(([_, type]) => this.businessService.getCategories(type)),
-      map((resp) => resp.data || []),
-      catchError((err) => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron cargar las categorías',
-        });
-        return of([]);
+    // Consulta a la BD solo cuando refresca o cambia el tipo
+    this.categoriesSource$ = combineLatest([this.refreshTrigger$, this.typeFilter$]).pipe(
+      switchMap(([_, type]) => {
+        this.isLoading = true;
+        return this.businessService.getCategories(type).pipe(
+          map((resp) => resp.data || []),
+          catchError((err) => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'No se pudieron cargar las categorías',
+            });
+            return of([]);
+          }),
+          finalize(() => {
+            this.isLoading = false;
+          })
+        );
       }),
+      shareReplay(1), // Cachea el resultado para evitar múltiples llamadas innecesarias
       startWith([]),
+    );
+
+    // Filtrado local por searchTerm
+    this.categories$ = combineLatest([this.categoriesSource$, this.searchTerm$]).pipe(
+      map(([categories, search]) => categories.filter((cat) => cat.name.toLowerCase().includes(search.toLowerCase()))),
     );
 
     this.refreshTrigger$.next();
@@ -88,16 +119,19 @@ export class CategoriesComponent implements OnInit {
     } else if ($event.key === 'delete') {
       const category: CategoriesModel = $event.value;
       this.deleteCategorie(category);
-    }else if ($event.key === 'viewMore'){
+    } else if ($event.key === 'viewMore') {
       this.visibleCount += 10;
+    } else if ($event.key === 'viewLess') {
+      this.visibleCount = 10;
     }
   }
 
-  filter(eve: Event){
-      console.log((eve.target as HTMLInputElement).value)
+  filter(eve: Event) {
+    this.searchTerm$.next((eve.target as HTMLInputElement).value);
   }
 
   saveCategorie(categorie: CategoriesModel) {
+    this.isLoading = true;
     this.businessService.createCategory(categorie).subscribe({
       next: (resp) => {
         this.messageService.add({
@@ -105,10 +139,13 @@ export class CategoriesComponent implements OnInit {
           summary: 'Categoría creada',
           detail: 'La categoría se ha creado exitosamente',
         });
+            this.isLoading = false;
+
         this.viewDialogForm = false;
         this.refreshTrigger$.next();
       },
       error: (err) => {
+        this.isLoading = false;
         this.messageService.add({
           severity: 'error',
           summary: 'Error al crear categoría',

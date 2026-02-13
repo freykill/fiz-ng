@@ -19,6 +19,8 @@ export class BusinessService {
   }
 
   getCategories(type?: string): Observable<ResponseGeneric<CategoriesModel[]>> {
+
+
     let params = new HttpParams();
     if (type) {
       params = params.set('type', type);

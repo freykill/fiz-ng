@@ -4,12 +4,15 @@
 
   <div class="grid grid-cols-[auto_1fr_auto] w-full h-20  items-center border rounded-xl p-4 border-gray-300 gap-4">
 
-    <div [ngClass]="{'text-green-600 bg-green-100' : categorie.type === 'INCOME', 'text-red-600 bg-red-100' : categorie.type === 'EXPENSE'}" class="text-green-600 bg-green-100 p-2 w-10 h-10 flex items-center justify-center rounded-xl">
+    <div [ngStyle]="{
+        'background-color': getBackgroundColor(categorie.color),
+        'color': getTextColor(categorie.color)
+      }" class="p-2 w-10 h-10 flex items-center justify-center rounded-xl">
       <i class="pi pi-arrow-up-right"></i>
     </div>
 
     <div class="overflow-hidden">
-      <h4   class="truncate cursor-pointer">{{ categorie.name }}</h4>
+      <h4 class="truncate cursor-pointer">{{ categorie.name }}</h4>
       <div class="flex items-center gap-2">
         <div class="w-3 h-3 rounded-full" [ngStyle]="{'background-color': categorie.color}"></div>
         <span class="text-gray-500">{{ categorie.color }}</span>
@@ -49,13 +52,12 @@
 </div>
 
 <div class="mt-5">
-@if(categories.length > 10 && visibleCount < categories.length){ <div (click)="viewMore()"
-  class="border w-full cursor-pointer h-20 hover:shadow text-gray-500 border-gray-200 rounded-xl flex flex-col gap-1 items-center justify-center">
+@if(categories.length > 10 && visibleCount < categories.length ){ <div (click)="viewMore()"
+  class="border w-full cursor-pointer h-14 hover:shadow text-gray-500 border-gray-200 rounded-xl flex flex-col  items-center justify-center">
   <i class="pi pi-angle-double-down"></i>
-  <h4>Ver mas</h4>
+  <h4 class="text-xs">Ver mas</h4>
   </div>
   }
-
   @if(categories.length === 0){
   <div
     class="border w-full h-25 text-gray-500 border-gray-200 rounded-xl flex flex-col gap-1 items-center justify-center">

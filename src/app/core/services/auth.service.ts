@@ -24,6 +24,15 @@ export class AuthService {
     localStorage.setItem('currentSession', JSON.stringify(loginResponse));
   }
 
+  setNewAccessToken(accessToken: string): void {
+    const session = localStorage.getItem('currentSession');
+    if (session) {
+      const parsedSession = JSON.parse(session);
+      parsedSession.data.accessToken = accessToken;
+      localStorage.setItem('currentSession', JSON.stringify(parsedSession));
+    }
+  }
+
   refreshToken(refreshToken: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.baseUrl}/auth/refresh`, { refreshToken });
   }

@@ -13,13 +13,12 @@ import { TooltipModule } from 'primeng/tooltip';
   styleUrl: './categories-list.css',
 })
 export class CategoriesList {
-
-  @Input() visibleCount:number = 10;
+  @Input() visibleCount: number = 10;
   confirmationService = inject(ConfirmationService);
   messageService = inject(MessageService);
   @Input() categories: CategoriesModel[] = [];
-  @Output() acciones = new EventEmitter<{key:string, value: any}>();
-  selectedCategory!: CategoriesModel
+  @Output() acciones = new EventEmitter<{ key: string; value: any }>();
+  selectedCategory!: CategoriesModel;
 
   text: any;
 
@@ -31,22 +30,49 @@ export class CategoriesList {
         this.editMode();
       },
     },
-    { label: 'Eliminar', icon: 'pi pi-trash', command: () => {this.deleteMode()}},
+    {
+      label: 'Eliminar',
+      icon: 'pi pi-trash',
+      command: () => {
+        this.deleteMode();
+      },
+    },
   ];
 
   editMode() {
-    if(!this.selectedCategory){
-      this.messageService.add({ severity: 'warn', summary: 'Seleccione una categoría', detail: 'Por favor, seleccione una categoría para editar.' });
+    if (!this.selectedCategory) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Seleccione una categoría',
+        detail: 'Por favor, seleccione una categoría para editar.',
+      });
     }
 
-    this.acciones.emit({key: 'edit', value: this.selectedCategory})
+    this.acciones.emit({ key: 'edit', value: this.selectedCategory });
   }
 
-  viewMore(){
-    this.acciones.emit({key: 'viewMore', value: null})
+  viewMore() {
+    this.acciones.emit({ key: 'viewMore', value: null });
   }
 
-  deleteMode(){
+  viewLess() {
+    this.acciones.emit({ key: 'viewLess', value: null });
+  }
+
+  getBackgroundColor(hex: string): string {
+    // Convierte #RRGGBB a rgba con opacidad baja
+    const rgb = hex.replace('#', '').match(/.{1,2}/g);
+    if (!rgb) return hex;
+    return `rgba(${parseInt(rgb[0], 16)},${parseInt(rgb[1], 16)},${parseInt(rgb[2], 16)},0.15)`;
+  }
+
+  getTextColor(hex: string): string {
+    const rgb = hex.replace('#', '').match(/.{1,2}/g);
+    if (!rgb) return hex;
+    return `rgba(${parseInt(rgb[0], 16)},${parseInt(rgb[1], 16)},${parseInt(rgb[2], 16)},1)`;
+  }
+
+  deleteMode() {
     this.confirmationService.confirm({
       message: '¿Está seguro de que desea eliminar esta categoría?',
       header: 'Confirmar eliminación',
@@ -72,5 +98,4 @@ export class CategoriesList {
       // },
     });
   }
-
 }

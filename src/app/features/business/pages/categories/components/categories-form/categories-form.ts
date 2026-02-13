@@ -23,7 +23,8 @@ import { CategoriesModel } from '../../../../models/categories.mode';
   templateUrl: './categories-form.html',
 })
 export class CategoriesFormComponent implements OnInit {
-  @Input() currentType:string = 'INCOME';
+  @Input() isLoading: boolean = false;
+  @Input() currentType: string = 'INCOME';
   @Input() categorieSelected: CategoriesModel | null = null;
   @Input() viewDialogForm!: boolean;
   @Output() closeModal = new EventEmitter<void>();
@@ -40,8 +41,10 @@ export class CategoriesFormComponent implements OnInit {
   formCategorias!: FormGroup;
 
   close() {
-    this.formCategorias.reset();
-    this.closeModal.emit();
+    if (!this.isLoading) {
+      this.formCategorias.reset();
+      this.closeModal.emit();
+    }
   }
 
   ngOnInit() {
@@ -51,14 +54,13 @@ export class CategoriesFormComponent implements OnInit {
       color: ['#4ade80', [Validators.required]],
     });
 
-    if(this.categorieSelected){
+    if (this.categorieSelected) {
       this.formCategorias.patchValue({
         name: this.categorieSelected.name,
         type: this.categorieSelected.type,
         color: this.categorieSelected.color,
-      })
+      });
     }
-
   }
 
   getMessage(field: string): string {
@@ -71,11 +73,11 @@ export class CategoriesFormComponent implements OnInit {
       return 'El campo es requerido';
     }
 
-    if(control?.errors?.['minlength']){
+    if (control?.errors?.['minlength']) {
       return 'El campo debe tener al menos 3 caracteres';
     }
 
-    if(control?.errors?.['maxLength']){
+    if (control?.errors?.['maxLength']) {
       return 'El campo debe tener al menos 3 caracteres';
     }
 
@@ -84,14 +86,13 @@ export class CategoriesFormComponent implements OnInit {
 
   save() {
     if (this.formCategorias.valid) {
-
       const payload: CategoriesModel = {
         name: this.formCategorias.get('name')?.value.trim(),
         type: this.formCategorias.get('type')?.value,
         color: this.formCategorias.get('color')?.value,
       };
 
-      if(this.categorieSelected && this.categorieSelected.idCategory){
+      if (this.categorieSelected && this.categorieSelected.idCategory) {
         payload.idCategory = this.categorieSelected.idCategory;
       }
 
