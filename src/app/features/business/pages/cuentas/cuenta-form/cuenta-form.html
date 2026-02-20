@@ -1,0 +1,51 @@
+<p-dialog [modal]="true" [(visible)]="viewDialogForm" [style]="{ width: '30rem' }" (onHide)="close()"
+  [closable]="!isLoading" [closeOnEscape]="false">
+  <ng-template #header>
+    <div class="flex flex-col gap-2">
+      <h4 class="text-lg font-semibold">{{cuentaSelected ? 'Editar Cuenta' : 'Nueva Cuenta'}}</h4>
+      <p class="text-gray-600 text-sm">Completa la informacion de la {{cuentaSelected ? 'la' : 'nueva'}} cuenta</p>
+    </div>
+  </ng-template>
+
+  <form action="" [formGroup]="formAccount" class="grid gap-3">
+
+    <div class="flex flex-col gap-1">
+      <label for="categoryName">Nombre de la cuenta</label>
+      <input type="text" formControlName="name" id="categoryName" pInputText placeholder="Ejemplo: Cuenta Bancaria" />
+      @if (getMessage('name')) {
+      <span class="text-xs pl-1 text-red-600">{{ getMessage('name') }}</span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="categoryType">Tipo de categoría</label>
+      <p-select formControlName="type" [options]="optionsCategories" optionLabel="name" optionValue="code"
+        [appendTo]="'body'" id="accountType" placeholder="Selecciona una cuenta" />
+      @if (getMessage('type')) {
+      <span class="text-xs pl-1 text-red-600">{{ getMessage('type') }}</span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="categoryColor">Color de la cuenta</label>
+      <div class="flex gap-2 ">
+        <input type="number" class="w-full" id="balance" pInputText formControlName="balance" placeholder="#22c55e" />
+      </div>
+      @if (getMessage('balance')) {
+      <span class="text-xs pl-1 text-red-600">{{ getMessage('balance') }}</span>
+      }
+    </div>
+
+
+  </form>
+
+  <ng-template #footer>
+
+    <p-button [disabled]="isLoading" label="Cancelar" severity="secondary" (click)="close()">
+      <i class="pi pi-times"></i>
+    </p-button>
+    <p-button [disabled]="isLoading" [label]="cuentaSelected ? 'Actualizar' : 'Guardar'" (click)="save()">
+      <i class="pi" [ngClass]="{'pi-check': !isLoading , 'pi-spin pi-spinner': isLoading}"></i>
+    </p-button>
+  </ng-template>
+</p-dialog>

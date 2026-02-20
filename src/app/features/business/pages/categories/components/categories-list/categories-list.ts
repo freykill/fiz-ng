@@ -51,9 +51,7 @@ export class CategoriesList {
     this.acciones.emit({ key: 'edit', value: this.selectedCategory });
   }
 
-  viewMore() {
-    this.acciones.emit({ key: 'viewMore', value: null });
-  }
+
 
   viewLess() {
     this.acciones.emit({ key: 'viewLess', value: null });

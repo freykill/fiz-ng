@@ -5,6 +5,7 @@ import { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from '
 import { Observable } from 'rxjs';
 import { CategoriesModel } from '../../features/business/models/categories.mode';
 import { ResponseGeneric } from '../common/response.model';
+import { AccountModel } from '../../features/business/models/account.model';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,6 @@ export class BusinessService {
   }
 
   getCategories(type?: string): Observable<ResponseGeneric<CategoriesModel[]>> {
-
 
     let params = new HttpParams();
     if (type) {
@@ -39,4 +39,29 @@ export class BusinessService {
   deleteCategory(id: number): Observable<any> {
     return this.http.delete<any>(`${this.baseUrl}/categories/${id}`);
   }
+
+
+  // ACCOUNTS
+
+  createAccount(payload: AccountModel): Observable<ResponseGeneric<AccountModel>> {
+    return this.http.post<ResponseGeneric<AccountModel>>(`${this.baseUrl}/accounts/`, payload);
+  }
+
+  getAccountsByUser(): Observable<ResponseGeneric<AccountModel[]>> {
+    return this.http.get<ResponseGeneric<AccountModel[]>>(`${this.baseUrl}/accounts/`);
+  }
+
+  getAccountById(id: string): Observable<ResponseGeneric<AccountModel>> {
+    return this.http.get<ResponseGeneric<AccountModel>>(`${this.baseUrl}/accounts/${id}`);
+  }
+
+  updateAccount(id: number, payload: AccountModel): Observable<ResponseGeneric<AccountModel>> {
+    return this.http.put<ResponseGeneric<AccountModel>>(`${this.baseUrl}/accounts/${id}`, payload);
+  }
+
+  deleteAccount(id: number): Observable<ResponseGeneric<AccountModel>> {
+    return this.http.delete<ResponseGeneric<AccountModel>>(`${this.baseUrl}/accounts/${id}`);
+  }
+
+
 }

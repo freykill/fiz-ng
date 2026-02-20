@@ -15,6 +15,10 @@ export const BusinessRoutes: Routes = [
         loadComponent: () => import('./pages/categories/categories').then((m) => m.CategoriesComponent),
       },
       {
+        path: 'cuentas',
+        loadComponent: () => import('./pages/cuentas/cuentas').then((m) => m.CuentasComponent),
+      },
+      {
         path: '',
         redirectTo: 'usuarios',
         pathMatch: 'full',

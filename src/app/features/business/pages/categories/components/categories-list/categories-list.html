@@ -1,6 +1,6 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-4" >
 
-  @for(categorie of categories.slice(0, visibleCount); track categorie.idCategory ){
+  @for(categorie of categories; track categorie.idCategory ){
 
   <div class="grid grid-cols-[auto_1fr_auto] w-full h-20  items-center border rounded-xl p-4 border-gray-300 gap-4">
 
@@ -52,12 +52,12 @@
 </div>
 
 <div class="mt-5">
-@if(categories.length > 10 && visibleCount < categories.length ){ <div (click)="viewMore()"
+<!-- @if(categories.length > 10 && visibleCount < categories.length ){ <div (click)="viewMore()"
   class="border w-full cursor-pointer h-14 hover:shadow text-gray-500 border-gray-200 rounded-xl flex flex-col  items-center justify-center">
   <i class="pi pi-angle-double-down"></i>
   <h4 class="text-xs">Ver mas</h4>
   </div>
-  }
+  } -->
   @if(categories.length === 0){
   <div
     class="border w-full h-25 text-gray-500 border-gray-200 rounded-xl flex flex-col gap-1 items-center justify-center">

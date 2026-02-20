@@ -41,7 +41,6 @@ export class CategoriesComponent implements OnInit {
   currentType: string = 'INCOME';
   viewDialogForm = false;
 
-  categories$!: Observable<CategoriesModel[]>;
   private categoriesSource$!: Observable<CategoriesModel[]>;
   categorieSelected: CategoriesModel | null = null;
   isLoading = false;
@@ -52,9 +51,10 @@ export class CategoriesComponent implements OnInit {
     { label: 'Todos', value: '', icon: 'pi pi-list' },
   ];
 
+
+  categories$!: Observable<CategoriesModel[]>;
   private refreshTrigger$ = new BehaviorSubject<void>(undefined);
   private typeFilter$ = new BehaviorSubject<string>(this.currentType);
-
   private searchTerm$ = new BehaviorSubject<string>('');
 
   newCategoria() {
@@ -119,10 +119,6 @@ export class CategoriesComponent implements OnInit {
     } else if ($event.key === 'delete') {
       const category: CategoriesModel = $event.value;
       this.deleteCategorie(category);
-    } else if ($event.key === 'viewMore') {
-      this.visibleCount += 10;
-    } else if ($event.key === 'viewLess') {
-      this.visibleCount = 10;
     }
   }
 
@@ -177,6 +173,7 @@ export class CategoriesComponent implements OnInit {
   }
 
   deleteCategorie(categorie: CategoriesModel) {
+    this.isLoading = true;
     this.businessService.deleteCategory(categorie.idCategory!).subscribe({
       next: () => {
         this.messageService.add({
@@ -184,10 +181,12 @@ export class CategoriesComponent implements OnInit {
           summary: 'Categoría eliminada',
           detail: 'La categoría se ha eliminado exitosamente',
         });
+        this.isLoading = false;
         this.viewDialogForm = false;
         this.refreshTrigger$.next();
       },
       error: (err) => {
+        this.isLoading = false;
         this.messageService.add({
           severity: 'error',
           summary: 'Error al eliminar categoría',
