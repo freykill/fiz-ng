@@ -83,7 +83,6 @@ export class CuentasComponent implements OnInit {
       switchMap(() =>
         this.businessService.getAccountsByUser().pipe(
           catchError((err) => {
-            this.isLoading$.next(false);
             this.messageService.add({
               severity: 'error',
               summary: 'Error al cargar cuentas',

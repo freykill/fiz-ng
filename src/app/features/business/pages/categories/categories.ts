@@ -8,7 +8,7 @@ import { CategoriesModel } from '../../models/categories.mode';
 import { BusinessService } from '../../../../core/services/business.service';
 import { MessageService } from 'primeng/api';
 import { CategoriesList } from "./components/categories-list/categories-list";
-import { BehaviorSubject, catchError, combineLatest, finalize, map, Observable, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, finalize, map, Observable, of, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs';
 
 import { TooltipModule } from 'primeng/tooltip';
 import { InputText } from "primeng/inputtext";
@@ -29,8 +29,8 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
     TooltipModule,
     InputText,
     BlockUIModule,
-    ProgressSpinnerModule
-],
+    ProgressSpinnerModule,
+  ],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })
@@ -41,9 +41,9 @@ export class CategoriesComponent implements OnInit {
   currentType: string = 'INCOME';
   viewDialogForm = false;
 
-  private categoriesSource$!: Observable<CategoriesModel[]>;
   categorieSelected: CategoriesModel | null = null;
-  isLoading = false;
+  isLoading$ = new BehaviorSubject<boolean>(false);
+  isLoading: boolean = false;
 
   stateOptions: any[] = [
     { label: 'Ingresos', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
@@ -51,8 +51,7 @@ export class CategoriesComponent implements OnInit {
     { label: 'Todos', value: '', icon: 'pi pi-list' },
   ];
 
-
-  categories$!: Observable<CategoriesModel[]>;
+  categories$: Observable<CategoriesModel[]> = of([]);
   private refreshTrigger$ = new BehaviorSubject<void>(undefined);
   private typeFilter$ = new BehaviorSubject<string>(this.currentType);
   private searchTerm$ = new BehaviorSubject<string>('');
@@ -69,30 +68,26 @@ export class CategoriesComponent implements OnInit {
 
   ngOnInit(): void {
     // Consulta a la BD solo cuando refresca o cambia el tipo
-    this.categoriesSource$ = combineLatest([this.refreshTrigger$, this.typeFilter$]).pipe(
+    const categoriesSource$ = combineLatest([this.refreshTrigger$, this.typeFilter$]).pipe(
+      tap(() => this.isLoading$.next(true)),
       switchMap(([_, type]) => {
-        this.isLoading = true;
         return this.businessService.getCategories(type).pipe(
-          map((resp) => resp.data || []),
           catchError((err) => {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
               detail: 'No se pudieron cargar las categorías',
             });
-            return of([]);
+            return of({ data: [] }); // Retorna un array vacío en caso de error para evitar que la app se rompa
           }),
-          finalize(() => {
-            this.isLoading = false;
-          })
         );
       }),
-      shareReplay(1), // Cachea el resultado para evitar múltiples llamadas innecesarias
-      startWith([]),
+      map((resp) => resp?.data || []),
+      tap(() => this.isLoading$.next(false)),
     );
 
     // Filtrado local por searchTerm
-    this.categories$ = combineLatest([this.categoriesSource$, this.searchTerm$]).pipe(
+    this.categories$ = combineLatest([categoriesSource$, this.searchTerm$]).pipe(
       map(([categories, search]) => categories.filter((cat) => cat.name.toLowerCase().includes(search.toLowerCase()))),
     );
 
@@ -135,7 +130,7 @@ export class CategoriesComponent implements OnInit {
           summary: 'Categoría creada',
           detail: 'La categoría se ha creado exitosamente',
         });
-            this.isLoading = false;
+        this.isLoading = false;
 
         this.viewDialogForm = false;
         this.refreshTrigger$.next();

@@ -17,71 +17,31 @@ export class SidebarComponent implements OnInit {
   expandedIndex: number | null = null;
 
   menu = [
-    {
-      label: 'Dashboard',
-      icon: 'pi pi-home',
-      route: '/principal/dashboard',
-    },
+    // {
+    //   label: 'Dashboard',
+    //   icon: 'pi pi-home',
+    //   route: '/principal/dashboard',
+    // },
 
     // Core de la app
     {
-      label: 'Transacciones',
+      label: 'Finanzas',
       icon: 'pi pi-wallet',
       children: [
-        { label: 'Nueva transacción', icon: 'pi pi-plus', route: '/principal/transacciones/nueva' },
-        { label: 'Listado', icon: 'pi pi-list', route: '/principal/transacciones' },
-        { label: 'Calendario', icon: 'pi pi-calendar', route: '/principal/transacciones/calendario' },
+        { label: 'Categorias', icon: 'pi pi-plus', route: '/principal/categories' },
+        { label: 'Cuentas', icon: 'pi pi-list', route: '/principal/cuentas' },
+        { label: 'Transacciones', icon: 'pi pi-calendar', route: '/principal/transactions' },
       ],
     },
 
     {
-      label: 'Categorías',
+      label: 'Configuracion',
       icon: 'pi pi-tags',
       children: [
-        { label: 'Categorías', icon: 'pi pi-tag', route: '/principal/categories' },
-        { label: 'Presupuestos', icon: 'pi pi-sliders-h', route: '/principal/presupuestos' }, // opcional pero pro
+        { label: 'Usuarios', icon: 'pi pi-tag', route: '/principal/users' },
       ],
     },
 
-    {
-      label: 'Cuentas',
-      icon: 'pi pi-credit-card',
-      children: [
-        { label: 'Mis cuentas', icon: 'pi pi-briefcase', route: '/principal/cuentas' },
-        { label: 'Transferencias', icon: 'pi pi-arrow-right-arrow-left', route: '/principal/cuentas/transferencias' },
-      ],
-    },
-
-    {
-      label: 'Reportes',
-      icon: 'pi pi-chart-bar',
-      children: [
-        { label: 'Resumen mensual', icon: 'pi pi-chart-line', route: '/principal/reportes/resumen' },
-        { label: 'Por categoría', icon: 'pi pi-chart-pie', route: '/principal/reportes/categorias' },
-        { label: 'Flujo de caja', icon: 'pi pi-sort-alt', route: '/principal/reportes/flujo-caja' },
-        { label: 'Exportar', icon: 'pi pi-download', route: '/principal/reportes/exportar' },
-      ],
-    },
-
-    // Lo que ya tienes (seguridad)
-    {
-      label: 'Gestión',
-      icon: 'pi pi-cog',
-      children: [
-        { label: 'Usuarios', icon: 'pi pi-users', route: '/principal/usuarios' },
-        { label: 'Roles', icon: 'pi pi-id-card', route: '/principal/roles' },
-        { label: 'Sesiones', icon: 'pi pi-shield', route: '/principal/sesiones' }, // recomendado por tu sistema
-      ],
-    },
-
-    {
-      label: 'Configuración',
-      icon: 'pi pi-sliders-v',
-      children: [
-        { label: 'Perfil', icon: 'pi pi-user', route: '/principal/config/perfil' },
-        { label: 'Preferencias', icon: 'pi pi-cog', route: '/principal/config/preferencias' },
-      ],
-    },
   ];
 
   ngOnInit(): void {

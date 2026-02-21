@@ -16,7 +16,7 @@ export class CategoriesList {
   @Input() visibleCount: number = 10;
   confirmationService = inject(ConfirmationService);
   messageService = inject(MessageService);
-  @Input() categories: CategoriesModel[] = [];
+  @Input() categories: CategoriesModel[]  = [];
   @Output() acciones = new EventEmitter<{ key: string; value: any }>();
   selectedCategory!: CategoriesModel;
 

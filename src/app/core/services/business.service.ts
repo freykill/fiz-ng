@@ -7,6 +7,8 @@ import { CategoriesModel } from '../../features/business/models/categories.mode'
 import { ResponseGeneric } from '../common/response.model';
 import { AccountModel } from '../../features/business/models/account.model';
 
+import { TransactionModel } from '../../features/business/models/transactions.model';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -20,7 +22,6 @@ export class BusinessService {
   }
 
   getCategories(type?: string): Observable<ResponseGeneric<CategoriesModel[]>> {
-
     let params = new HttpParams();
     if (type) {
       params = params.set('type', type);
@@ -39,7 +40,6 @@ export class BusinessService {
   deleteCategory(id: number): Observable<any> {
     return this.http.delete<any>(`${this.baseUrl}/categories/${id}`);
   }
-
 
   // ACCOUNTS
 
@@ -63,5 +63,29 @@ export class BusinessService {
     return this.http.delete<ResponseGeneric<AccountModel>>(`${this.baseUrl}/accounts/${id}`);
   }
 
+  // TRANSACTIONS
 
+  createTransaction(payload: TransactionModel): Observable<ResponseGeneric<TransactionModel>> {
+    return this.http.post<ResponseGeneric<TransactionModel>>(`${this.baseUrl}/transactions/`, payload);
+  }
+
+  getTransactionsByUser(type: string): Observable<ResponseGeneric<TransactionModel[]>> {
+    let params = new HttpParams();
+    if (type && type !== 'ALL') {
+      params = params.set('type', type);
+    }
+    return this.http.get<ResponseGeneric<TransactionModel[]>>(`${this.baseUrl}/transactions/`, { params });
+  }
+
+  getTransactionById(id: number): Observable<ResponseGeneric<TransactionModel>> {
+    return this.http.get<ResponseGeneric<TransactionModel>>(`${this.baseUrl}/transactions/${id}`);
+  }
+
+  updateTransaction(id: number, payload: TransactionModel): Observable<ResponseGeneric<TransactionModel>> {
+    return this.http.put<ResponseGeneric<TransactionModel>>(`${this.baseUrl}/transactions/${id}`, payload);
+  }
+
+  deleteTransaction(id: number): Observable<ResponseGeneric<TransactionModel>> {
+    return this.http.delete<ResponseGeneric<TransactionModel>>(`${this.baseUrl}/transactions/${id}`);
+  }
 }
