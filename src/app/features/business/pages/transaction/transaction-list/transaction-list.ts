@@ -1,23 +1,25 @@
-import { Component, Input, input } from '@angular/core';
+import { Component, EventEmitter, inject, Input, input, Output } from '@angular/core';
 import { TableModule } from 'primeng/table';
 import { TransactionModel } from '../../../models/transactions.model';
 import { CategoriesModel } from '../../../models/categories.mode';
 import { AccountModel } from '../../../models/account.model';
 import { CommonModule } from '@angular/common';
+import { ButtonDirective } from "primeng/button";
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-transaction-list',
-  imports: [TableModule, CommonModule],
+  imports: [TableModule, CommonModule, ButtonDirective],
   templateUrl: './transaction-list.html',
   styleUrl: './transaction-list.css',
 })
 export class TransactionList {
-
   @Input() transactions: TransactionModel[] = [];
   @Input() isLoading: boolean = false;
   @Input() categoriesOptiones: CategoriesModel[] = [];
   @Input() accountsOptiones: AccountModel[] = [];
-
+  @Output() acciones = new EventEmitter<{ key: string; value: TransactionModel }>();
+  confirmationService = inject(ConfirmationService);
 
   getAccountsName(id: number): string {
     return this.accountsOptiones.find((c) => c.idAccount === id)?.name || '';
@@ -31,6 +33,30 @@ export class TransactionList {
     const category = this.categoriesOptiones.find((c) => c.idCategory === idCategory);
     if (!category) return {};
     return category.color;
+  }
+
+  edit(transaction: TransactionModel) {
+    this.acciones.emit({ key: 'edit', value: transaction });
+  }
+
+  delete(transaction: TransactionModel) {
+    this.confirmationService.confirm({
+      message: '¿Está seguro de que desea eliminar esta transacción?',
+      header: 'Confirmar eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      rejectButtonProps: {
+        label: 'Cancelar',
+        severity: 'secondary',
+        outlined: true,
+      },
+      acceptButtonProps: {
+        label: 'Eliminar',
+        severity: 'danger',
+      },
+      accept: () => {
+        this.acciones.emit({ key: 'delete', value: transaction });
+      },
+    });
   }
 
   getIconsWithStyleByType(type: string): string {

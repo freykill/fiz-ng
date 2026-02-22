@@ -33,16 +33,21 @@
   <div class="relative w-full h-full ">
 
 
-    @if(isLoading$ | async){
+  @if(isLoading$ | async){
+  <div class="absolute bg-white h-full w-full flex justify-center items-center z-40  rounded-xl">
 
-    <div class="absolute inset-0 w-full h-full border border-gray-300  flex justify-center items-center z-40 backdrop-blur-sm bg-white/50 rounded-xl" >
-      <div class="flex border border-gray-200 rounded-lg p-3 gap-4 items-center bg-white bg-opacity-90 shadow-lg">
-        <p class="font-semibold">Cargando</p>
-        <p-progress-spinner strokeWidth="5" fill="transparent" animationDuration="2s"
-          [style]="{ width: '25px', height: '25px' }" />
-      </div>
+
+    <div
+      class="flex border absolute top-1/8 border-gray-200 rounded-lg p-3 gap-4 items-center bg-white bg-opacity-90 shadow-lg">
+      <p class="font-semibold">Cargando</p>
+      <p-progress-spinner strokeWidth="5" fill="transparent" animationDuration="2s"
+        [style]="{ width: '25px', height: '25px' }" />
+
     </div>
-    }
+
+  </div>
+
+  }
 
      <app-cuenta-list (acciones)="accionesCuenta($event)"
       [accounts]="(cuentas$ | async) ?? []"></app-cuenta-list>

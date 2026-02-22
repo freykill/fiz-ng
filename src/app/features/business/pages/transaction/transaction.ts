@@ -38,8 +38,8 @@ import { TransactionList } from "./transaction-list/transaction-list";
     SelectButton,
     TableModule,
     TransactionForm,
-    TransactionList
-],
+    TransactionList,
+  ],
   templateUrl: './transaction.html',
   styleUrl: './transaction.css',
 })
@@ -64,7 +64,11 @@ export class Transaction implements OnInit {
 
   accionesTransaction($event: { key: string; value: TransactionModel }) {
     if ($event.key === 'save') {
-      this.saveTransaction($event.value);
+      if ($event.value && $event.value.idTransaction) {
+        this.updateTransaction($event.value);
+      } else {
+        this.saveTransaction($event.value);
+      }
     }
   }
 
@@ -93,21 +97,78 @@ export class Transaction implements OnInit {
     });
   }
 
+  updateTransaction(transaction: TransactionModel) {
+    this.isLoading = true;
+    this.businessService.updateTransaction(transaction.idTransaction!, transaction).subscribe({
+      next: (resp) => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Transacción actualizada',
+          detail: 'La transacción se ha actualizado exitosamente',
+        });
+        this.isLoading = false;
+
+        this.viewDialogForm = false;
+        this.tiggerReload$.next();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error al actualizar transacción',
+          detail: err.error.message || err.message || 'Ocurrió un error al actualizar la transacción',
+        });
+      },
+    });
+  }
+
+  deleteTransaction(transaction: TransactionModel) {
+    this.isLoading = true;
+    this.isLoading$.next(true);
+    this.businessService.deleteTransaction(transaction.idTransaction!).subscribe({
+      next: (resp) => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Transacción eliminada',
+          detail: 'La transacción se ha eliminado exitosamente',
+        });
+        this.isLoading = false;
+
+        this.viewDialogForm = false;
+        this.isLoading$.next(false);
+        this.tiggerReload$.next();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.isLoading$.next(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error al eliminar transacción',
+          detail: err.error.message || err.message || 'Ocurrió un error al eliminar la transacción',
+        });
+      },
+    });
+  }
+
   ngOnInit(): void {
     this.getCategories();
     this.getAccounts();
     this.loadData();
   }
 
-
-
+  accionesTransactionList($event: { key: string; value: TransactionModel }) {
+    if ($event.key === 'edit') {
+      this.transactionSelected = $event.value;
+      this.viewDialogForm = true;
+    } else if ($event.key === 'delete') {
+      this.deleteTransaction($event.value);
+    }
+  }
 
   loadData() {
     const sourceTransacionts$ = combineLatest([this.tiggerReload$, this.typeTransaction$]).pipe(
       tap(() => this.isLoading$.next(true)),
       switchMap(([_, type]) =>
-
-
         this.businessService.getTransactionsByUser(type).pipe(
           catchError((error) => {
             this.messageService.add({
@@ -174,10 +235,6 @@ export class Transaction implements OnInit {
       },
     });
   }
-
-
-
-
 
   getAccounts() {
     this.businessService.getAccountsByUser().subscribe({

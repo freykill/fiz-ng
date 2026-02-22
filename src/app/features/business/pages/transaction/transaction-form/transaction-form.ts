@@ -50,17 +50,6 @@ export class TransactionForm {
     // { name: 'Transferencia', code: 'TRANSFER' },
   ];
 
-  accounts = [
-    // Esto debería venir de un servicio
-    // { id: 1, name: 'Banco Pichincha' },
-    // { id: 2, name: 'Efectivo' },
-  ];
-
-  categories = [
-    // Esto debería venir de un servicio
-    // { id: 1, name: 'Alimentación' },
-    // { id: 2, name: 'Transporte' },
-  ];
 
   formTransaction!: FormGroup;
 
@@ -96,14 +85,16 @@ export class TransactionForm {
       }
     });
 
+
     if (this.transactionSelected) {
+
       this.formTransaction.patchValue({
         type: this.transactionSelected.type,
         amount: this.transactionSelected.amount,
         description: this.transactionSelected.description,
-        // account: this.transactionSelected.accountId,
-        // category: this.transactionSelected.categoryId,
-        // date: this.transactionSelected.date,
+        account: this.transactionSelected.idAccount,
+        category: this.transactionSelected.idCategory,
+        date: new Date(this.transactionSelected.transactionDate),
       });
     }
   }

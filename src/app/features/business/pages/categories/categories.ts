@@ -14,6 +14,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputText } from "primeng/inputtext";
 import { BlockUIModule } from 'primeng/blockui';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { IconField } from "primeng/iconfield";
+import { InputIcon } from "primeng/inputicon";
 
 
 
@@ -30,7 +32,9 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
     InputText,
     BlockUIModule,
     ProgressSpinnerModule,
-  ],
+    IconField,
+    InputIcon
+],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
 })

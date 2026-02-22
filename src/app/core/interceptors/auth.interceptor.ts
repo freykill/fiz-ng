@@ -1,94 +1,93 @@
-import { HttpRequest, HttpHandlerFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { BehaviorSubject, Observable, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-import {
-  BehaviorSubject,
-  Observable,
-  throwError,
-} from 'rxjs';
-import {
-  catchError,
-  filter,
-  switchMap,
-  take,
-  finalize,
-  delay,
-} from 'rxjs/operators';
 
+const urlPublic = ['/auth/login', '/auth/register', '/auth/refresh'];
 
+// 1. Candado para saber si ya hay una petición de refresh en curso
 let isRefreshing = false;
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
-export function authInterceptorFn(request: HttpRequest<any>, next: HttpHandlerFn): Observable<any> {
+// 2. La "Sala de espera" (Cola) para las peticiones que llegan
+const refreshTokenSubject$ = new BehaviorSubject<string | null>(null);
+
+export const authInterceptorFn: HttpInterceptorFn = (request, next) => {
+
   const authService = inject(AuthService);
+  const router = inject(Router);
 
-  const publicRoutes = ['/auth/login', '/auth/register', '/auth/forgot', '/auth/reset', '/auth/refresh'];
-  const isPublic = publicRoutes.some((route) => request.url.includes(route));
-  if (isPublic) return next(request);
+  if (urlPublic.some(url => request.url.includes(url))) {
+    return next(request);
+  }
 
   const token = authService.getAccessToken();
-
-  if (!token) return next(request);
-
-  const authReq = request.clone({
-    setHeaders: { Authorization: `Bearer ${token}` },
-  });
+  let authReq = request;
+  if (token) {
+    authReq = request.clone({
+      setHeaders: { Authorization: `Bearer ${token}` },
+    });
+  }
 
   return next(authReq).pipe(
-    delay(1500),
-    catchError((err) => {
+    catchError((error: HttpErrorResponse) => {
 
-      if (err?.status !== 401) return throwError(() => err);
-
-      const refreshToken = authService.getRefreshToken();
-      if (!refreshToken) {
-        authService.logout();
-        return throwError(() => err);
+      if (error.status !== 401) {
+        return throwError(() => error);
       }
 
-      if (isRefreshing) {
-        return refreshTokenSubject.pipe(
-          filter((t): t is string => t !== null),
-          take(1),
-          switchMap((newToken) => {
-            const retryReq = request.clone({
+      // CASO A: Somos la PRIMERA petición en recibir el 401
+      if (!isRefreshing) {
+        isRefreshing = true;
+        refreshTokenSubject$.next(null); // Ponemos la sala de espera en "pausa"
+
+        const refreshToken = authService.getRefreshToken();
+
+        if (!refreshToken) {
+          return logoutAndRedirect(authService, router, error);
+        }
+
+        return authService.refreshToken(refreshToken).pipe(
+          switchMap((resp: any) => {
+            isRefreshing = false;
+            const newToken = resp?.data?.accessToken;
+
+            if (!newToken) throw new Error('No se recibió nuevo token');
+
+            authService.setNewAccessToken(newToken);
+            refreshTokenSubject$.next(newToken);
+
+            return next(request.clone({
               setHeaders: { Authorization: `Bearer ${newToken}` },
-            });
-            return next(retryReq);
+            }));
+          }),
+          catchError((refreshError) => {
+            isRefreshing = false;
+            refreshTokenSubject$.next('REFRESH_FAILED');
+            return logoutAndRedirect(authService, router, refreshError);
           })
-        );0
+        );
       }
 
-      isRefreshing = true;
-      refreshTokenSubject.next(null);
-
-      return authService.refreshToken(refreshToken).pipe(
-        switchMap((resp: any) => {
-
-          authService.setNewAccessToken(resp.data.accessToken);
-
-          const newToken = authService.getAccessToken();
-          if (!newToken) {
-            authService.logout();
-            return throwError(() => err);
+      return refreshTokenSubject$.pipe(
+        filter(newToken => newToken !== null),
+        take(1),
+        switchMap((newToken) => {
+          if (newToken === 'REFRESH_FAILED') {
+            return throwError(() => new Error('Refresh token falló'));
           }
-
-          refreshTokenSubject.next(newToken);
-
-          const retryReq = request.clone({
+          return next(request.clone({
             setHeaders: { Authorization: `Bearer ${newToken}` },
-          });
-
-          return next(retryReq);
-        }),
-        catchError((refreshErr) => {
-          authService.logout();
-          return throwError(() => refreshErr);
-        }),
-        finalize(() => {
-          isRefreshing = false;
+          }));
         })
       );
     })
   );
+};
+
+// Función auxiliar para centralizar el cierre de sesión
+function logoutAndRedirect(authService: AuthService, router: Router, error: any) {
+  authService.clearSession();
+  router.navigate(['/auth/login']);
+  return throwError(() => error);
 }

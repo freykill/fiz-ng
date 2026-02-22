@@ -29,7 +29,9 @@
     <div class="flex flex-col gap-1">
       <label for="categoryColor">Color de la cuenta</label>
       <div class="flex gap-2 ">
-        <input type="number" class="w-full" id="balance" pInputText formControlName="balance" placeholder="#22c55e" />
+      <p-inputnumber inputId="integeronly" fluid placeholder="0.00" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" formControlName="balance"  />
+
+        <!-- <input type="number" class="w-full" id="balance" pInputText formControlName="balance" placeholder="#22c55e" /> -->
       </div>
       @if (getMessage('balance')) {
       <span class="text-xs pl-1 text-red-600">{{ getMessage('balance') }}</span>

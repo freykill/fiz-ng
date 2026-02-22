@@ -17,16 +17,15 @@
       </p-selectbutton> -->
 
 
-
-    <p-selectbutton [options]="stateOptions" [(ngModel)]="currentType" size="small" (onChange)="changeType()" optionLabel="label"
-      optionValue="value">
+    <p-selectbutton [options]="stateOptions" [(ngModel)]="currentType" size="small" (onChange)="changeType()"
+      optionLabel="label" optionValue="value">
       <ng-template #item let-item>
         <i [class]="item.icon"></i>
         <span class="">{{ item.label }}</span>
       </ng-template>
     </p-selectbutton>
 
-      <div class="lg:w-1/3 w-full">
+    <div class="lg:w-1/3 w-full">
 
       <p-iconfield class="">
         <p-inputicon class="pi pi-search" />
@@ -42,7 +41,8 @@
   <div class="relative w-full h-full">
 
 
-    <app-transaction-list [transactions]="(transactions$ | async) ?? []" [isLoading]="(isLoading$ | async) ?? false" [categoriesOptiones]="categoriesOptiones" [accountsOptiones]="accountsOptiones"></app-transaction-list>
+    <app-transaction-list [transactions]="(transactions$ | async) ?? []" [isLoading]="(isLoading$ | async) ?? false"
+      [categoriesOptiones]="categoriesOptiones" [accountsOptiones]="accountsOptiones" (acciones)="accionesTransactionList($event)" ></app-transaction-list>
 
 
 
@@ -52,7 +52,10 @@
 
 
   <app-transaction-form [viewDialogForm]="viewDialogForm" (acciones)="accionesTransaction($event)"
-    (closeModal)="viewDialogForm = false" [transactionSelected]="transactionSelected"
-    [currentType]="currentType" [categoriesOptiones]="categoriesOptiones" [accountsOptiones]="accountsOptiones" [isLoading]="isLoading" ></app-transaction-form>
+    (closeModal)="viewDialogForm = false" [transactionSelected]="transactionSelected" [currentType]="currentType"
+    [categoriesOptiones]="categoriesOptiones" [accountsOptiones]="accountsOptiones"
+    [isLoading]="isLoading"></app-transaction-form>
 
   }
+
+</div>

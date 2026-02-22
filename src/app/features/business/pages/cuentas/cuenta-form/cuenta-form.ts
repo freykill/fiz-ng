@@ -7,6 +7,8 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { AccountModel } from '../../../models/account.model';
+import { DatePickerModule } from 'primeng/datepicker';
+import { InputNumberModule } from 'primeng/inputnumber';
 
 @Component({
   selector: 'app-cuenta-form',
@@ -19,6 +21,16 @@ import { AccountModel } from '../../../models/account.model';
     ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
+    DialogModule,
+    CommonModule,
+    Button,
+    InputTextModule,
+    SelectModule,
+    DatePickerModule,
+    ColorPickerModule,
+    FormsModule,
+    ReactiveFormsModule,
+    InputNumberModule
   ],
   templateUrl: './cuenta-form.html',
   styleUrl: './cuenta-form.css',
@@ -62,6 +74,9 @@ export class CuentaForm {
         type: this.cuentaSelected.type,
         balance: this.cuentaSelected.balance,
       });
+
+      this.formAccount.get('balance')?.disable();
+
     }
   }
 
@@ -92,13 +107,12 @@ export class CuentaForm {
       const payload: AccountModel = {
         name: this.formAccount.get('name')?.value.trim(),
         type: this.formAccount.get('type')?.value,
-        balance: this.formAccount.get('balance')?.value,
+        balance: this.formAccount.get('balance')?.getRawValue() || 0,
       };
 
       if (this.cuentaSelected && this.cuentaSelected.idAccount) {
         payload.idAccount = this.cuentaSelected.idAccount;
       }
-
 
       this.acciones.emit({ key: 'save', value: payload });
     } else {

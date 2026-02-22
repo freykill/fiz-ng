@@ -28,6 +28,7 @@ export class SidebarComponent implements OnInit {
       label: 'Finanzas',
       icon: 'pi pi-wallet',
       children: [
+        { label: 'Dashboard', icon: 'pi pi-home', route: '/principal/dashboard' },
         { label: 'Categorias', icon: 'pi pi-plus', route: '/principal/categories' },
         { label: 'Cuentas', icon: 'pi pi-list', route: '/principal/cuentas' },
         { label: 'Transacciones', icon: 'pi pi-calendar', route: '/principal/transactions' },

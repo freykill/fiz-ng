@@ -73,8 +73,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.loginForm.valid) {
       this.isLoading = true;
 
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Espera 1 segundo
-
       this.authService.login(this.loginForm.value).subscribe({
         next: async (response) => {
           this.isLoading = false;
@@ -85,9 +83,8 @@ export class LoginComponent implements OnInit, OnDestroy {
             summary: 'Inicio de sesión exitoso',
             detail: '¡Has iniciado sesión correctamente!',
           });
-          await new Promise((resolve) => setTimeout(resolve, 1000)); // Espera 1 segundo
 
-          this.router.navigate(['/principal']);
+          this.router.navigate(['/principal/dashboard']);
         },
         error: (error: HttpErrorResponse) => {
           const errorResponse = error.error as ResponseError;

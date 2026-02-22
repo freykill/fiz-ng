@@ -1,0 +1,53 @@
+export interface DashboardSummary {
+  totalBalance: number;
+  monthlyIncome: number;
+  monthlyExpenses: number;
+  monthlyBalance: number;
+  incomeChangePercent: number | null;
+  expensesChangePercent: number | null;
+  savingsPercent: number;
+}
+
+export interface CategoryExpense {
+  idCategory: number;
+  categoryName: string;
+  color: string;
+  total: number;
+  percentage: number;
+}
+
+export interface RecentTransaction {
+  idTransaction: number;
+  type: string;
+  amount: number;
+  description: string;
+  transactionDate: string;
+  createdAt: string | null;
+  idUser: number;
+  idAccount: number;
+  idCategory: number;
+  category: {
+    idCategory: number;
+    name: string;
+    type: string;
+    color: string;
+    createdAt: string;
+    idUser: number;
+  };
+}
+
+export interface AccountSummary {
+  idAccount: number;
+  name: string;
+  type: string;
+  balance: number;
+  createdAt: string | null;
+  updatedAt: string;
+  idUser: number;
+}
+
+export interface MonthlyEvolution {
+  month: string;
+  income: number;
+  expense: number;
+}

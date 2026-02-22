@@ -8,6 +8,7 @@ import { ResponseGeneric } from '../common/response.model';
 import { AccountModel } from '../../features/business/models/account.model';
 
 import { TransactionModel } from '../../features/business/models/transactions.model';
+import { AccountSummary, CategoryExpense, DashboardSummary, MonthlyEvolution, RecentTransaction } from '../../features/business/models/dashboard.model';
 
 @Injectable({
   providedIn: 'root',
@@ -88,4 +89,56 @@ export class BusinessService {
   deleteTransaction(id: number): Observable<ResponseGeneric<TransactionModel>> {
     return this.http.delete<ResponseGeneric<TransactionModel>>(`${this.baseUrl}/transactions/${id}`);
   }
+
+
+  // DASHBOARD
+
+  getDashboardSummary(startDate?: string, endDate?: string): Observable<ResponseGeneric<DashboardSummary>> {
+    let params = new HttpParams();
+    if (startDate) {
+      params = params.set('startDate', startDate);
+    }
+    if (endDate) {
+      params = params.set('endDate', endDate);
+    }
+
+    return this.http.get<ResponseGeneric<DashboardSummary>>(`${this.baseUrl}/dashboard/summary`, { params });
+  }
+
+  getExpensesByCategory(startDate?: string, endDate?: string): Observable<ResponseGeneric<CategoryExpense[]>> {
+    let params = new HttpParams();
+    if (startDate) {
+      params = params.set('startDate', startDate);
+    }
+    if (endDate) {
+      params = params.set('endDate', endDate);
+    }
+    return this.http.get<ResponseGeneric<CategoryExpense[]>>(`${this.baseUrl}/dashboard/expenses-by-category`, { params });
+  }
+
+  getIncomeByCategory(startDate?: string, endDate?: string): Observable<ResponseGeneric<CategoryExpense[]>> {
+    let params = new HttpParams();
+    if (startDate) {
+      params = params.set('startDate', startDate);
+    }
+    if (endDate) {
+      params = params.set('endDate', endDate);
+    }
+    return this.http.get<ResponseGeneric<CategoryExpense[]>>(`${this.baseUrl}/dashboard/income-by-category`, { params });
+  }
+
+  getRecentTransactions(limit: number = 4): Observable<ResponseGeneric<RecentTransaction[]>> {
+    const params = new HttpParams().set('limit', limit.toString());
+    return this.http.get<ResponseGeneric<RecentTransaction[]>>(`${this.baseUrl}/dashboard/recent-transactions`, { params });
+  }
+
+  getAccountsSummary(): Observable<ResponseGeneric<AccountSummary[]>> {
+    return this.http.get<ResponseGeneric<AccountSummary[]>>(`${this.baseUrl}/dashboard/accounts`);
+  }
+
+  getMonthlyEvolution(startDate: string, endDate: string): Observable<ResponseGeneric<MonthlyEvolution[]>> {
+    const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+    return this.http.get<ResponseGeneric<MonthlyEvolution[]>>(`${this.baseUrl}/dashboard/monthly-evolution`, { params });
+  }
+
 }

@@ -40,7 +40,16 @@ export class ToolbarComponent {
   }
 
   singnOut() {
-    this.authService.logout();
-    this.router.navigate(['/auth/login']);
+
+    this.authService.logout().subscribe({
+      next: () => {
+        this.authService.clearSession();
+        this.router.navigate(['/auth/login']);
+      },
+      error: (err) => {
+        this.authService.clearSession();
+        this.router.navigate(['/auth/login']);
+      }
+    });
   }
 }
