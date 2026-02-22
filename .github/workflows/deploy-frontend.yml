@@ -23,19 +23,14 @@ jobs:
         run: npm run build
 
       - name: Copy dist to deploy folder
-        shell: pwsh
+        shell: powershell
         run: |
-          $ErrorActionPreference = "Stop"
-
-          $src = Join-Path $pwd "dist\Fiz"
-          if (-not (Test-Path $src)) { $src = Join-Path $pwd "dist\fiz" }
-          if (-not (Test-Path $src)) { throw "Dist folder not found: $src" }
-
           $dst = "C:\deploy\fiz-frontend"
-          New-Item -ItemType Directory -Force -Path $dst | Out-Null
 
-          # Limpia y copia
+          $src = "dist\Fiz"
+          if (-not (Test-Path $src)) { $src = "dist\fiz" }
+          if (-not (Test-Path $src)) { throw "Dist folder not found (dist\Fiz or dist\fiz)" }
+
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
           Remove-Item -Recurse -Force "$dst\*" -ErrorAction SilentlyContinue
           Copy-Item -Recurse -Force "$src\*" $dst
-
-          Write-Host "Copied from $src to $dst"
