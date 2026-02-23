@@ -47,6 +47,15 @@ export class AuthService {
     return null;
   }
 
+  getUser(): { name: string; email: string } | null {
+    const session = localStorage.getItem('currentSession');
+    if (session) {
+      const parsedToken = JSON.parse(session);
+      return parsedToken.data.users;
+    }
+    return null;
+  }
+
   // Obtiene el refreshToken
   getRefreshToken(): string | null {
     const session = localStorage.getItem('currentSession');

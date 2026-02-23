@@ -24,7 +24,7 @@
   <!-- INFO USERS -->
   <div class="flex gap-3 justify-end items-center flex-1 px-5">
     <i class="pi pi-user"></i>
-    <p class="font-bold text-lg">Fabricio Diaz</p>
+    <p class="font-bold text-lg">{{getName()}}</p>
     <i (click)="menu.toggle($event)" class="pi pi-angle-down cursor-pointer hover:text-fiz-primary"></i>
     <p-menu #menu [model]="items" [popup]="true" [appendTo]="'body'" />
   </div>

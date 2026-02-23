@@ -27,7 +27,7 @@ export class ToolbarComponent {
   ngOnInit() {
     this.items = [
       {
-        label: 'freykill@gmail.com',
+        label: this.getEmail(),
         items: [
           {
             label: 'Cerrar sesión',
@@ -37,6 +37,16 @@ export class ToolbarComponent {
         ],
       },
     ];
+  }
+
+  getName(){
+    const user = this.authService.getUser()?.name;
+    return user ? user : 'Usuario';
+  }
+
+  getEmail(){
+    const email = this.authService.getUser()?.email;
+    return email ? email : 'Email no disponible';
   }
 
   singnOut() {
