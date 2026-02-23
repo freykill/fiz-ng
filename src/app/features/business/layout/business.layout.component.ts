@@ -11,7 +11,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   selector: 'business-layout',
   template: `
     <div class=" w-screen h-screen flex flex-col relative bg-white">
-      <p-toast></p-toast>
+
+      <p-toast [breakpoints]="{'768px': {width: '90vw', right: '5vw', left: '5vw'}}"></p-toast>
       <p-confirmdialog />
 
       <app-toolbar [isSidebarOpen]="isSidebarOpen" class="md:static fixed w-full z-50 bg-white"  (toggleSidebar)="toggleSidebar()"></app-toolbar>
@@ -22,8 +23,10 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
         ></app-sidebar>
 
         <main class="flex-1 overflow-auto p-10 pt-30 md:pt-10">
+
           <router-outlet></router-outlet>
         </main>
+
       </div>
     </div>
   `,

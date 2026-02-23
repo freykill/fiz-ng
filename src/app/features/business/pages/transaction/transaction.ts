@@ -21,6 +21,7 @@ import { AccountModel } from '../../models/account.model';
 import { BehaviorSubject, catchError, combineLatest, map, Observable, of, switchMap, tap } from 'rxjs';
 import { text } from '@primeuix/themes/aura/inlinemessage';
 import { TransactionList } from "./transaction-list/transaction-list";
+import { Toast } from "primeng/toast";
 
 @Component({
   selector: 'app-transaction',
@@ -39,7 +40,7 @@ import { TransactionList } from "./transaction-list/transaction-list";
     TableModule,
     TransactionForm,
     TransactionList,
-  ],
+],
   templateUrl: './transaction.html',
   styleUrl: './transaction.css',
 })
@@ -210,6 +211,7 @@ export class Transaction implements OnInit {
 
   newTransaction() {
     this.viewDialogForm = true;
+    this.transactionSelected = null;
   }
 
   stateOptions: any[] = [
