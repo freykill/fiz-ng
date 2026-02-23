@@ -1,4 +1,4 @@
-name: Deploy Fiz Frontend (Home Server)
+name: Deploy Fiz Frontend (Home Server - Docker)
 
 on:
   push:
@@ -9,28 +9,31 @@ jobs:
     runs-on: [self-hosted, Windows, X64]
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Install deps
-        run: npm ci
-
-      - name: Build (production)
-        run: npm run build
-
-      - name: Copy dist to deploy folder
+      - name: Build Docker image
         shell: powershell
         run: |
-          $dst = "C:\deploy\fiz-frontend"
+          docker build -t fiz-frontend:latest .
 
-          $src = "dist\Fiz"
-          if (-not (Test-Path $src)) { $src = "dist\fiz" }
-          if (-not (Test-Path $src)) { throw "Dist folder not found (dist\Fiz or dist\fiz)" }
+      - name: Stop old container (if exists)
+        shell: powershell
+        run: |
+          $id = docker ps -a -q -f "name=^fiz-frontend$"
+          if ($id) { docker rm -f fiz-frontend } else { "No container to remove" }
 
-          New-Item -ItemType Directory -Force -Path $dst | Out-Null
-          Remove-Item -Recurse -Force "$dst\*" -ErrorAction SilentlyContinue
-          Copy-Item -Recurse -Force "$src\*" $dst
+      - name: Run container
+        shell: powershell
+        run: |
+          docker run -d `
+            --name fiz-frontend `
+            --restart unless-stopped `
+            -p 80:80 `
+            fiz-frontend:latest
+
+      - name: Show status
+        shell: powershell
+        run: |
+          docker ps --filter "name=fiz-frontend"
+          docker logs --tail 50 fiz-frontend
