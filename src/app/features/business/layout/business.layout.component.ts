@@ -10,7 +10,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   imports: [RouterOutlet, SidebarComponent, ToolbarComponent, CommonModule, Toast, ConfirmDialogModule],
   selector: 'business-layout',
   template: `
-    <div class=" w-screen h-screen flex flex-col relative">
+    <div class=" w-screen h-screen flex flex-col relative bg-white">
       <p-toast></p-toast>
       <p-confirmdialog />
 
