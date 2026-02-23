@@ -29,23 +29,7 @@ const AuraSky = definePreset(Aura, {
           900: '#0f172a',
           950: '#020617',
         },
-      },
-      dark: {
-        surface: {
-          0: '#1e293b', // gris azulado oscuro
-          50: '#334155',
-          100: '#475569',
-          200: '#64748b',
-          300: '#94a3b8',
-          400: '#cbd5e1',
-          500: '#d1d5db',
-          600: '#e5e7eb',
-          700: '#f1f5f9',
-          800: '#f8fafc',
-          900: '#ffffff',
-          950: '#ffffff',
-        },
-      },
+      }
     },
   },
 });
@@ -57,10 +41,14 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptorFn])),
     MessageService,
     ConfirmationService,
-    providePrimeNG({
-      theme: {
-        preset: AuraSky,
-      },
-    }),
+ providePrimeNG({
+  theme: {
+    preset: AuraSky,
+    options: {
+      // selector imposible => nunca entra a dark
+      darkModeSelector: 'never-dark-mode'
+    }
+  }
+}),
   ],
 };
