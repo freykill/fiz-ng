@@ -19,7 +19,7 @@ export class ToolbarComponent {
   items: MenuItem[] | undefined;
   authService = inject(AuthService);
   private router = inject(Router);
-
+  isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   clickToggleSidebar() {
     this.toggleSidebar.emit();
   }

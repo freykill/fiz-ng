@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIZ — Brand Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --purple: #7B5BFF;
+    --indigo: #6869FF;
+    --blue: #1966EA;
+    --teal: #0BD29B;
+    --green: #0FDB9E;
+    --bg: #0A0E17;
+    --surface: #0F1420;
+    --card: #151B2B;
+    --text: #FFFFFF;
+    --text2: #A0AEC0;
+    --text3: #4A5568;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+  /* Hero */
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(123,91,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-size: 48px; font-weight: 900; letter-spacing: -1px;
+    background: linear-gradient(135deg, #7B5BFF, #6869FF, #1966EA, #0BD29B, #0FDB9E);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 12px;
+  }
+  .hero p { color: var(--text2); font-size: 18px; font-weight: 300; }
+
+  /* Section */
+  .section { padding: 48px 0; }
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 3px; color: var(--purple); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(123,91,255,0.3), transparent);
+  }
+
+  /* Color Grid */
+  .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 32px; }
+  .color-card {
+    border-radius: 16px; overflow: hidden;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .color-swatch { height: 100px; position: relative; }
+  .color-info { padding: 14px 16px; }
+  .color-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .color-hex { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text2); }
+
+  /* Gradient Row */
+  .gradient-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .gradient-card {
+    border-radius: 16px; overflow: hidden;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .gradient-swatch { height: 70px; }
+  .gradient-info { padding: 12px 16px; }
+  .gradient-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .gradient-code { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text3); word-break: break-all; }
+
+  /* Neutrals */
+  .neutral-row {
+    display: flex; border-radius: 16px; overflow: hidden; margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .neutral-cell { flex: 1; height: 60px; display: flex; align-items: flex-end; padding: 8px 12px; }
+  .neutral-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+  /* Typography */
+  .type-sample {
+    background: var(--surface); border-radius: 16px; padding: 32px;
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 16px;
+  }
+  .type-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 24px; }
+  .type-row:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+  .type-preview { font-weight: 700; }
+  .type-meta { text-align: right; color: var(--text3); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+  /* Logo Usage */
+  .logo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .logo-card {
+    border-radius: 16px; padding: 40px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.06); min-height: 160px; position: relative;
+  }
+  .logo-card .label {
+    position: absolute; top: 12px; left: 16px;
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text3);
+  }
+  .logo-card.dark { background: var(--bg); }
+  .logo-card.light { background: #F5F7FA; }
+  .logo-card.gradient { background: linear-gradient(135deg, #7B5BFF, #1966EA, #0FDB9E); }
+  .logo-card.surface { background: var(--surface); }
+
+  /* Logo SVG inline */
+  .logo-mark { display: flex; align-items: center; gap: 16px; }
+  .logo-mark svg { width: 48px; height: 48px; }
+  .logo-text { font-size: 40px; font-weight: 900; font-style: italic; letter-spacing: 2px; }
+
+  /* Semantic */
+  .semantic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .semantic-card {
+    border-radius: 12px; padding: 20px; text-align: center;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .semantic-dot { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 10px; }
+  .semantic-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .semantic-hex { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); }
+
+  /* CSS Var Block */
+  .code-block {
+    background: var(--surface); border-radius: 12px; padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--text2); line-height: 1.8; overflow-x: auto;
+  }
+  .code-block .comment { color: var(--text3); }
+  .code-block .prop { color: var(--teal); }
+  .code-block .val { color: var(--purple); }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 60px 0 40px;
+    color: var(--text3); font-size: 13px;
+  }
+
+  @media (max-width: 768px) {
+    .color-grid { grid-template-columns: repeat(3, 1fr); }
+    .gradient-grid { grid-template-columns: 1fr; }
+    .logo-grid { grid-template-columns: 1fr; }
+    .semantic-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Hero -->
+  <div class="hero">
+    <h1>FIZ Brand Guide</h1>
+    <p>Color palette, typography, and design tokens</p>
+  </div>
+
+  <!-- Primary Colors -->
+  <div class="section">
+    <div class="section-title">Primary Colors</div>
+    <div class="color-grid">
+      <div class="color-card">
+        <div class="color-swatch" style="background: #7B5BFF;"></div>
+        <div class="color-info">
+          <div class="color-name">Purple</div>
+          <div class="color-hex">#7B5BFF</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background: #6869FF;"></div>
+        <div class="color-info">
+          <div class="color-name">Indigo</div>
+          <div class="color-hex">#6869FF</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background: #1966EA;"></div>
+        <div class="color-info">
+          <div class="color-name">Blue</div>
+          <div class="color-hex">#1966EA</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background: #0BD29B;"></div>
+        <div class="color-info">
+          <div class="color-name">Teal</div>
+          <div class="color-hex">#0BD29B</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background: #0FDB9E;"></div>
+        <div class="color-info">
+          <div class="color-name">Green</div>
+          <div class="color-hex">#0FDB9E</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gradients -->
+  <div class="section">
+    <div class="section-title">Brand Gradients</div>
+    <div class="gradient-grid">
+      <div class="gradient-card">
+        <div class="gradient-swatch" style="background: linear-gradient(135deg, #7B5BFF 0%, #6869FF 25%, #1966EA 50%, #0BD29B 75%, #0FDB9E 100%);"></div>
+        <div class="gradient-info">
+          <div class="gradient-name">Full Spectrum</div>
+          <div class="gradient-code">--fiz-gradient-full</div>
+        </div>
+      </div>
+      <div class="gradient-card">
+        <div class="gradient-swatch" style="background: linear-gradient(135deg, #7B5BFF, #1966EA, #0FDB9E);"></div>
+        <div class="gradient-info">
+          <div class="gradient-name">Hero</div>
+          <div class="gradient-code">--fiz-gradient-hero</div>
+        </div>
+      </div>
+      <div class="gradient-card">
+        <div class="gradient-swatch" style="background: linear-gradient(135deg, #7B5BFF, #6869FF);"></div>
+        <div class="gradient-info">
+          <div class="gradient-name">Purple</div>
+          <div class="gradient-code">--fiz-gradient-purple</div>
+        </div>
+      </div>
+    </div>
+    <div class="gradient-grid">
+      <div class="gradient-card">
+        <div class="gradient-swatch" style="background: linear-gradient(135deg, #1966EA, #0BD29B);"></div>
+        <div class="gradient-info">
+          <div class="gradient-name">Ocean</div>
+          <div class="gradient-code">--fiz-gradient-ocean</div>
+        </div>
+      </div>
+      <div class="gradient-card">
+        <div class="gradient-swatch" style="background: linear-gradient(135deg, #0BD29B, #0FDB9E);"></div>
+        <div class="gradient-info">
+          <div class="gradient-name">Emerald</div>
+          <div class="gradient-code">--fiz-gradient-emerald</div>
+        </div>
+      </div>
+      <div class="gradient-card">
+        <div class="gradient-swatch" style="background: linear-gradient(135deg, #7B5BFF 0%, #0FDB9E 100%);"></div>
+        <div class="gradient-info">
+          <div class="gradient-name">Diagonal</div>
+          <div class="gradient-code">linear-gradient(135deg, #7B5BFF, #0FDB9E)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Neutrals -->
+  <div class="section">
+    <div class="section-title">Neutral Surfaces</div>
+    <div class="neutral-row">
+      <div class="neutral-cell" style="background: #050810;">
+        <span class="neutral-label" style="color: #A0AEC0;">#050810</span>
+      </div>
+      <div class="neutral-cell" style="background: #0A0E17;">
+        <span class="neutral-label" style="color: #A0AEC0;">#0A0E17</span>
+      </div>
+      <div class="neutral-cell" style="background: #0F1420;">
+        <span class="neutral-label" style="color: #A0AEC0;">#0F1420</span>
+      </div>
+      <div class="neutral-cell" style="background: #151B2B;">
+        <span class="neutral-label" style="color: #A0AEC0;">#151B2B</span>
+      </div>
+      <div class="neutral-cell" style="background: #1C222E;">
+        <span class="neutral-label" style="color: #A0AEC0;">#1C222E</span>
+      </div>
+      <div class="neutral-cell" style="background: #252D3D;">
+        <span class="neutral-label" style="color: #A0AEC0;">#252D3D</span>
+      </div>
+    </div>
+    <div class="neutral-row">
+      <div class="neutral-cell" style="background: #F5F7FA;">
+        <span class="neutral-label" style="color: #1C222E;">#F5F7FA</span>
+      </div>
+      <div class="neutral-cell" style="background: #EDF0F5;">
+        <span class="neutral-label" style="color: #1C222E;">#EDF0F5</span>
+      </div>
+      <div class="neutral-cell" style="background: #FFFFFF; border: 1px solid #EDF0F5;">
+        <span class="neutral-label" style="color: #1C222E;">#FFFFFF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Semantic -->
+  <div class="section">
+    <div class="section-title">Semantic Colors</div>
+    <div class="semantic-grid">
+      <div class="semantic-card">
+        <div class="semantic-dot" style="background: #0FDB9E;"></div>
+        <div class="semantic-name">Success</div>
+        <div class="semantic-hex">#0FDB9E</div>
+      </div>
+      <div class="semantic-card">
+        <div class="semantic-dot" style="background: #1966EA;"></div>
+        <div class="semantic-name">Info</div>
+        <div class="semantic-hex">#1966EA</div>
+      </div>
+      <div class="semantic-card">
+        <div class="semantic-dot" style="background: #FFB020;"></div>
+        <div class="semantic-name">Warning</div>
+        <div class="semantic-hex">#FFB020</div>
+      </div>
+      <div class="semantic-card">
+        <div class="semantic-dot" style="background: #FF4D6A;"></div>
+        <div class="semantic-name">Error</div>
+        <div class="semantic-hex">#FF4D6A</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typography -->
+  <div class="section">
+    <div class="section-title">Typography</div>
+    <div class="type-sample">
+      <div class="type-row">
+        <span class="type-preview" style="font-size: 40px; font-weight: 900;">Display</span>
+        <span class="type-meta">Inter 900 / 40px</span>
+      </div>
+      <div class="type-row">
+        <span class="type-preview" style="font-size: 32px; font-weight: 800;">Heading 1</span>
+        <span class="type-meta">Inter 800 / 32px</span>
+      </div>
+      <div class="type-row">
+        <span class="type-preview" style="font-size: 24px; font-weight: 700;">Heading 2</span>
+        <span class="type-meta">Inter 700 / 24px</span>
+      </div>
+      <div class="type-row">
+        <span class="type-preview" style="font-size: 18px; font-weight: 600;">Heading 3</span>
+        <span class="type-meta">Inter 600 / 18px</span>
+      </div>
+      <div class="type-row">
+        <span class="type-preview" style="font-size: 16px; font-weight: 400;">Body text — The quick brown fox jumps over the lazy dog</span>
+        <span class="type-meta">Inter 400 / 16px</span>
+      </div>
+      <div class="type-row">
+        <span class="type-preview" style="font-size: 14px; font-weight: 400; font-family: 'JetBrains Mono', monospace;">const fiz = await deploy();</span>
+        <span class="type-meta">JetBrains Mono / 14px</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo Usage -->
+  <div class="section">
+    <div class="section-title">Logo Usage</div>
+    <div class="logo-grid">
+      <div class="logo-card dark">
+        <span class="label" style="color: #4A5568;">Dark Background</span>
+        <div class="logo-mark">
+          <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7B5BFF"/><stop offset="100%" stop-color="#6869FF"/></linearGradient>
+              <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1966EA"/><stop offset="100%" stop-color="#0BD29B"/></linearGradient>
+              <linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0BD29B"/><stop offset="100%" stop-color="#0FDB9E"/></linearGradient>
+            </defs>
+            <polygon points="175,60 430,60 355,155 100,155" fill="url(#lg1)"/>
+            <polygon points="135,180 390,180 315,275 60,275" fill="url(#lg2)"/>
+            <polygon points="95,300 350,300 275,395 20,395" fill="url(#lg3)"/>
+          </svg>
+          <span class="logo-text" style="color: white;">FIZ</span>
+        </div>
+      </div>
+      <div class="logo-card light">
+        <span class="label" style="color: #A0AEC0;">Light Background</span>
+        <div class="logo-mark">
+          <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7B5BFF"/><stop offset="100%" stop-color="#6869FF"/></linearGradient>
+              <linearGradient id="lg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1966EA"/><stop offset="100%" stop-color="#0BD29B"/></linearGradient>
+              <linearGradient id="lg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0BD29B"/><stop offset="100%" stop-color="#0FDB9E"/></linearGradient>
+            </defs>
+            <polygon points="175,60 430,60 355,155 100,155" fill="url(#lg4)"/>
+            <polygon points="135,180 390,180 315,275 60,275" fill="url(#lg5)"/>
+            <polygon points="95,300 350,300 275,395 20,395" fill="url(#lg6)"/>
+          </svg>
+          <span class="logo-text" style="color: #1C222E;">FIZ</span>
+        </div>
+      </div>
+      <div class="logo-card gradient">
+        <span class="label" style="color: rgba(255,255,255,0.6);">On Gradient</span>
+        <div class="logo-mark">
+          <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="175,60 430,60 355,155 100,155" fill="rgba(255,255,255,0.9)"/>
+            <polygon points="135,180 390,180 315,275 60,275" fill="rgba(255,255,255,0.9)"/>
+            <polygon points="95,300 350,300 275,395 20,395" fill="rgba(255,255,255,0.9)"/>
+          </svg>
+          <span class="logo-text" style="color: white;">FIZ</span>
+        </div>
+      </div>
+      <div class="logo-card surface">
+        <span class="label" style="color: #4A5568;">Icon Only</span>
+        <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 80px; height: 80px;">
+          <defs>
+            <linearGradient id="lg7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7B5BFF"/><stop offset="100%" stop-color="#6869FF"/></linearGradient>
+            <linearGradient id="lg8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1966EA"/><stop offset="100%" stop-color="#0BD29B"/></linearGradient>
+            <linearGradient id="lg9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0BD29B"/><stop offset="100%" stop-color="#0FDB9E"/></linearGradient>
+          </defs>
+          <polygon points="175,60 430,60 355,155 100,155" fill="url(#lg7)"/>
+          <polygon points="135,180 390,180 315,275 60,275" fill="url(#lg8)"/>
+          <polygon points="95,300 350,300 275,395 20,395" fill="url(#lg9)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    FIZ Brand Guide — Generated from logo color extraction
+  </div>
+</div>
+
+</body>
+</html>

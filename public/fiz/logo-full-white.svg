@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" fill="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7B5BFF"/>
+      <stop offset="100%" stop-color="#6869FF"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1966EA"/>
+      <stop offset="100%" stop-color="#0BD29B"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0BD29B"/>
+      <stop offset="100%" stop-color="#0FDB9E"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Icon Mark -->
+  <g transform="translate(10, 10)">
+    <polygon points="60,10 170,10 145,50 35,50" fill="url(#g1)"/>
+    <polygon points="45,65 155,65 130,105 20,105" fill="url(#g2)"/>
+    <polygon points="30,120 140,120 115,160 5,160" fill="url(#g3)"/>
+  </g>
+  
+  <!-- FIZ Text - White for dark backgrounds -->
+  <text x="220" y="140" 
+        font-family="'Helvetica Neue', 'Arial Black', Helvetica, Arial, sans-serif" 
+        font-weight="900" 
+        font-size="120" 
+        font-style="italic"
+        letter-spacing="6"
+        fill="#FFFFFF">FIZ</text>
+</svg>

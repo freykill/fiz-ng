@@ -1,5 +1,6 @@
 
-    <div class="border border-gray-300 rounded-xl p-1 ">
+          <!-- 900: '#0D1219',     // fondo alternativo -->
+    <div class="border dark:bg-[#0D1219] bg-white border-gray-300 dark:border-gray-700 rounded-xl p-1">
       <p-table [value]="(transactions) || []" [tableStyle]="{ 'min-width': '50rem' }" [loading]="isLoading" [paginator]="true" [rows]="10" >
       <ng-template #header>
         <tr>

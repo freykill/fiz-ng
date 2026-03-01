@@ -10,19 +10,19 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   imports: [RouterOutlet, SidebarComponent, ToolbarComponent, CommonModule, Toast, ConfirmDialogModule],
   selector: 'business-layout',
   template: `
-    <div class=" w-screen h-screen flex flex-col relative bg-white">
+    <div class=" w-screen h-screen flex flex-col relative bg-white dark:bg-gray-900">
 
       <p-toast [breakpoints]="{'768px': {width: '90vw', right: '5vw', left: '5vw'}}"></p-toast>
       <p-confirmdialog />
 
-      <app-toolbar [isSidebarOpen]="isSidebarOpen" class="md:static fixed w-full z-50 bg-white"  (toggleSidebar)="toggleSidebar()"></app-toolbar>
-      <div class="flex-1 flex relative ">
+      <app-toolbar [isSidebarOpen]="isSidebarOpen" class="md:static fixed w-full z-50 bg-white dark:bg-gray-900" (toggleSidebar)="toggleSidebar()"></app-toolbar>
+      <div class="flex-1 flex relative">
         <app-sidebar
-          class="bg-white transition-all z-50 duration-300 overflow-hidden top-27 md:static fixed h-screen md:h-auto md:opacity-100 opacity-90"
+          class="bg-white dark:bg-gray-900 transition-all z-50 duration-300 overflow-hidden top-27 md:static fixed h-screen md:h-auto md:opacity-100 opacity-100"
           [ngClass]="{ 'w-60 ': isSidebarOpen, 'w-0 ': !isSidebarOpen }"
         ></app-sidebar>
 
-        <main class="flex-1 overflow-auto p-10 pt-30 md:pt-10">
+        <main class="flex-1 overflow-auto p-10 pt-30 md:pt-10 dark:bg-gray-900">
 
           <router-outlet></router-outlet>
         </main>

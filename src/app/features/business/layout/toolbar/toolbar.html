@@ -1,31 +1,30 @@
-<div class="flex md:flex-row flex-col bg-white-500 w-full h-27 md:h-16 border-b border-gray-200">
+<div class="flex md:flex-row flex-col bg-white dark:bg-gray-900 w-full h-27 md:h-16 border-b border-gray-200 dark:border-gray-700">
   <!-- LOGO -->
   <div class="w-auto flex items-center gap-10 justify-between px-5">
-    <img src="/logo.png" width="150" alt="" />
+    <img [src]="isDarkMode ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg' " width="150" alt="" />
     <!-- <i class="pi pi-arrow-left bg-fiz-primary text-white shadow hover:  p-2 rounded-full"></i> -->
     <div class="">
       <button
         pButton
         class="transition-all duration-300 flex items-center justify-center w-10 h-10"
         (click)="clickToggleSidebar()"
-        [severity]="'info'"
         [rounded]="true"
       >
         <i
-          class="pi pi-arrow-left transition-transform duration-300"
+          class="pi pi-arrow-left transition-transform duration-300 dark:text-white"
           [ngClass]="isSidebarOpen ? 'rotate-0' : 'rotate-180'"
         ></i>
       </button>
     </div>
   </div>
 
-  <hr class="text-fiz-primary opacity-10 md:hidden" />
+  <hr class="text-fiz-primary opacity-10 md:hidden dark:opacity-20" />
 
   <!-- INFO USERS -->
-  <div class="flex gap-3 justify-end items-center flex-1 px-5 text-black">
+  <div class="flex gap-3 justify-end items-center flex-1 px-5 text-black dark:text-white">
     <i class="pi pi-user"></i>
     <p class="font-bold text-lg">{{getName()}}</p>
-    <i (click)="menu.toggle($event)" class="pi pi-angle-down cursor-pointer hover:text-fiz-primary"></i>
+    <i (click)="menu.toggle($event)" class="pi pi-angle-down cursor-pointer hover:text-fiz-primary dark:hover:text-fiz-primary"></i>
     <p-menu #menu [model]="items"  [popup]="true" [appendTo]="'body'" />
   </div>
 </div>

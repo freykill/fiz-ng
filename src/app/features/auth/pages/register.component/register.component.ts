@@ -22,6 +22,8 @@ export class RegisterComponent {
   private messageService = inject(MessageService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  isLoading = false;
 
   registerForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -50,20 +52,25 @@ export class RegisterComponent {
   }
 
   register() {
+    debugger
     if (this.registerForm.valid) {
       const { name, email, password } = this.registerForm.value;
 
+      this.isLoading = true;
       this.authService.register({ name, email, password }).subscribe({
         next: (response) => {
+          debugger
           this.messageService.add({
             severity: 'success',
             summary: 'Registro exitoso',
             detail: 'Te has registrado correctamente. Ahora puedes iniciar sesión.',
           });
 
+          this.isLoading = false;
           this.toLogin();
         },
         error: (error) => {
+          debugger
           const errorResponse = error.error as ResponseError;
 
           this.messageService.add({
@@ -71,6 +78,7 @@ export class RegisterComponent {
             summary: 'Error de registro',
             detail: errorResponse?.message || 'Ocurrió un error al registrarse.',
           });
+          this.isLoading = false;
         },
       });
     } else {

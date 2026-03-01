@@ -1,0 +1,124 @@
+/* ============================================
+   FIZ Brand Design Tokens
+   Generated from logo color extraction
+   ============================================ */
+
+:root {
+  /* ── Primary Brand Gradient Colors ── */
+  --fiz-purple:        #7B5BFF;
+  --fiz-purple-light:  #9B82FF;
+  --fiz-purple-dark:   #5A3DD4;
+  
+  --fiz-indigo:        #6869FF;
+  --fiz-indigo-light:  #8A8BFF;
+  --fiz-indigo-dark:   #4A4BD4;
+  
+  --fiz-blue:          #1966EA;
+  --fiz-blue-light:    #4D8AEF;
+  --fiz-blue-dark:     #0E4ABF;
+  
+  --fiz-teal:          #0BD29B;
+  --fiz-teal-light:    #3DDFB3;
+  --fiz-teal-dark:     #07A87C;
+  
+  --fiz-green:         #0FDB9E;
+  --fiz-green-light:   #42E5B5;
+  --fiz-green-dark:    #09B07E;
+
+  /* ── Brand Gradients ── */
+  --fiz-gradient-full:    linear-gradient(135deg, #7B5BFF 0%, #6869FF 25%, #1966EA 50%, #0BD29B 75%, #0FDB9E 100%);
+  --fiz-gradient-purple:  linear-gradient(135deg, #7B5BFF, #6869FF);
+  --fiz-gradient-ocean:   linear-gradient(135deg, #1966EA, #0BD29B);
+  --fiz-gradient-emerald: linear-gradient(135deg, #0BD29B, #0FDB9E);
+  --fiz-gradient-hero:    linear-gradient(135deg, #7B5BFF 0%, #1966EA 50%, #0FDB9E 100%);
+
+  /* ── Neutral / Surface Colors ── */
+  --fiz-bg-darkest:    #050810;
+  --fiz-bg-dark:       #0A0E17;
+  --fiz-bg-card:       #0F1420;
+  --fiz-bg-elevated:   #151B2B;
+  --fiz-bg-surface:    #1C222E;
+  --fiz-bg-hover:      #252D3D;
+  
+  --fiz-bg-light:      #F5F7FA;
+  --fiz-bg-light-card: #FFFFFF;
+  --fiz-bg-light-hover:#EDF0F5;
+
+  /* ── Text Colors ── */
+  --fiz-text-primary:    #FFFFFF;
+  --fiz-text-secondary:  #A0AEC0;
+  --fiz-text-muted:      #4A5568;
+  --fiz-text-dark:       #1C222E;
+  --fiz-text-dark-secondary: #4A5568;
+
+  /* ── Semantic Colors ── */
+  --fiz-success:  #0FDB9E;
+  --fiz-warning:  #FFB020;
+  --fiz-error:    #FF4D6A;
+  --fiz-info:     #1966EA;
+
+  /* ── Borders ── */
+  --fiz-border-dark:   rgba(255, 255, 255, 0.08);
+  --fiz-border-light:  rgba(0, 0, 0, 0.08);
+  --fiz-border-accent: rgba(123, 91, 255, 0.3);
+
+  /* ── Shadows ── */
+  --fiz-shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.3);
+  --fiz-shadow-md:  0 4px 12px rgba(0, 0, 0, 0.4);
+  --fiz-shadow-lg:  0 8px 30px rgba(0, 0, 0, 0.5);
+  --fiz-shadow-glow-purple: 0 0 30px rgba(123, 91, 255, 0.3);
+  --fiz-shadow-glow-green:  0 0 30px rgba(15, 219, 158, 0.3);
+  --fiz-shadow-glow-blue:   0 0 30px rgba(25, 102, 234, 0.3);
+
+  /* ── Border Radius ── */
+  --fiz-radius-sm:  6px;
+  --fiz-radius-md:  10px;
+  --fiz-radius-lg:  16px;
+  --fiz-radius-xl:  24px;
+  --fiz-radius-full: 9999px;
+
+  /* ── Typography ── */
+  --fiz-font-display: 'Inter', 'Helvetica Neue', sans-serif;
+  --fiz-font-body:    'Inter', 'Helvetica Neue', sans-serif;
+  --fiz-font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ── Transitions ── */
+  --fiz-transition-fast:   150ms ease;
+  --fiz-transition-normal: 250ms ease;
+  --fiz-transition-slow:   400ms ease;
+}
+
+/* ── Utility Classes ── */
+.fiz-gradient-text {
+  background: var(--fiz-gradient-full);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.fiz-gradient-bg {
+  background: var(--fiz-gradient-full);
+}
+
+.fiz-gradient-border {
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+
+.fiz-gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--fiz-gradient-full);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.fiz-glow-purple { box-shadow: var(--fiz-shadow-glow-purple); }
+.fiz-glow-green  { box-shadow: var(--fiz-shadow-glow-green); }
+.fiz-glow-blue   { box-shadow: var(--fiz-shadow-glow-blue); }

@@ -25,8 +25,6 @@ import { CuentaList } from "./cuenta-list/cuenta-list";
     CommonModule,
     FormsModule,
     ButtonDirective,
-    CategoriesFormComponent,
-    CategoriesList,
     TooltipModule,
     InputText,
     BlockUIModule,

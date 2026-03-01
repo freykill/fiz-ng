@@ -1,8 +1,8 @@
 <div class="flex flex-col gap-5 h-full">
   <!-- /Cabecer -->
   <div class="flex flex-col gap-2">
-    <h1 class="text-2xl font-semibold">Categorias</h1>
-    <p class="text-gray-600">Organiza tus ingresos y gastos por categorías</p>
+    <h1 class="text-2xl font-semibold dark:text-white">Categorias</h1>
+    <p class="text-gray-600 dark:text-gray-400">Organiza tus ingresos y gastos por categorías</p>
   </div>
 
   <!-- Botonera -->
@@ -24,17 +24,16 @@
       </p-iconfield>
     </div>
 
-    <button icon="pi pi-plus" (click)="newCategoria()" severity="info" size="small" pButton>Nueva Categoria</button>
+    <button icon="pi pi-plus" (click)="newCategoria()" size="small" pButton>Nueva Categoria</button>
   </div>
 
   <div class="w-full h-full relative">
     @if(isLoading$ | async){
-    <div class="absolute bg-white h-full w-full flex justify-center items-center z-40  rounded-xl">
-
+    <div class="absolute bg-white dark:bg-gray-900 h-full w-full flex justify-center items-center z-40 rounded-xl">
 
       <div
-        class="flex border absolute top-1/8 border-gray-200 rounded-lg p-3 gap-4 items-center bg-white bg-opacity-90 shadow-lg">
-        <p class="font-semibold">Cargando</p>
+        class="flex border absolute top-1/8 border-gray-200 dark:border-gray-700 rounded-lg p-3 gap-4 items-center bg-white dark:bg-gray-800 bg-opacity-90 shadow-lg">
+        <p class="font-semibold dark:text-white">Cargando</p>
         <p-progress-spinner strokeWidth="5" fill="transparent" animationDuration="2s"
           [style]="{ width: '25px', height: '25px' }" />
 
