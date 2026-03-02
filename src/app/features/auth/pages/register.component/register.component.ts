@@ -9,6 +9,7 @@ import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../../core/services/auth.service';
 import { Router } from '@angular/router';
 import { ResponseError } from '../../models/auth.model';
+import { fromEvent, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-register-component',
@@ -22,14 +23,28 @@ export class RegisterComponent {
   private messageService = inject(MessageService);
   private authService = inject(AuthService);
   private router = inject(Router);
-  isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   isLoading = false;
+  isDarkMode$ = this.createDarkModeObservable();
+
 
   registerForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
+
+
+    private createDarkModeObservable() {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    return fromEvent<MediaQueryListEvent>(mediaQuery, 'change').pipe(
+      map(event => event.matches),
+      startWith(mediaQuery.matches) // Valor inicial
+    );
+  }
+
+
+
 
   getErrorMessage(field: string): string {
     const control = this.registerForm.get(field);

@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { ResponseError } from '../../models/auth.model';
 import { BlockUIModule } from 'primeng/blockui';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { fromEvent, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-login-component',
@@ -38,7 +39,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
   private router = inject(Router);
-  isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  isDarkMode$ = this.createDarkModeObservable();
   loginForm: FormGroup = new FormGroup({});
   isLoading = false;
 
@@ -51,6 +52,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isLoading = false;
+  }
+
+    private createDarkModeObservable() {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    return fromEvent<MediaQueryListEvent>(mediaQuery, 'change').pipe(
+      map(event => event.matches),
+      startWith(mediaQuery.matches) // Valor inicial
+    );
   }
 
   getErrorMessage(field: string): string {

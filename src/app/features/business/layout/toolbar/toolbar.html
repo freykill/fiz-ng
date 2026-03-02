@@ -1,7 +1,7 @@
 <div class="flex md:flex-row flex-col bg-white dark:bg-gray-900 w-full h-27 md:h-16 border-b border-gray-200 dark:border-gray-700">
   <!-- LOGO -->
   <div class="w-auto flex items-center gap-10 justify-between px-5">
-    <img [src]="isDarkMode ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg' " width="150" alt="" />
+    <img [src]="(isDarkMode$ | async) ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg' " width="150" alt="" />
     <!-- <i class="pi pi-arrow-left bg-fiz-primary text-white shadow hover:  p-2 rounded-full"></i> -->
     <div class="">
       <button
@@ -11,7 +11,7 @@
         [rounded]="true"
       >
         <i
-          class="pi pi-arrow-left transition-transform duration-300 dark:text-white"
+          class="pi pi-arrow-left transition-transform duration-300 dark:text-black"
           [ngClass]="isSidebarOpen ? 'rotate-0' : 'rotate-180'"
         ></i>
       </button>

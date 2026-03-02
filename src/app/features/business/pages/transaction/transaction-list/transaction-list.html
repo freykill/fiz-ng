@@ -18,7 +18,7 @@
             <td><i [class]="getIconsWithStyleByType(transaction.type)"></i></td>
             <td>{{ transaction.description }}</td>
             <td >
-              <div class="flex ">
+              <div class="flex w-55 ">
 
 
                 <div class="flex items-center gap-3  px-2 font-semibold"
@@ -35,13 +35,13 @@
 
             </td>
             <td>{{ getAccountsName(transaction.idAccount) }}</td>
-            <td>{{ transaction.transactionDate }}</td>
+            <td class="flex w-30!">{{ transaction.transactionDate }}</td>
             <td>
               <div class="font-bold min-w-25" [ngClass]="{'text-green-500' : transaction.type === 'INCOME' , 'text-red-500' : transaction.type === 'EXPENSE' }" >
                 {{ transaction.type === 'INCOME' ? '+' : transaction.type === 'EXPENSE' ? '-' : '' }} {{ transaction.amount }}
               </div>
             </td>
-            <td>
+            <td class="flex">
               <button pButton (click)="edit(transaction)" type="button" icon="pi pi-pencil" class="p-button-text p-button-rounded"></button>
               <button pButton (click)="delete(transaction)" type="button" icon="pi pi-trash" class="p-button-text p-button-rounded"></button>
 

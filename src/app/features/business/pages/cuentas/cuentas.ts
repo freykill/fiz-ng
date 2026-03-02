@@ -64,6 +64,7 @@ export class CuentasComponent implements OnInit {
         this.saveCuenta($event.value);
       }
     } else if ($event.key === 'delete') {
+      this.deleteAccount($event.value);
     } else if ($event.key === 'edit') {
       this.cuentaSelected = $event.value;
       this.viewDialogForm = true;
@@ -161,6 +162,30 @@ export class CuentasComponent implements OnInit {
           severity: 'error',
           summary: 'Error al actualizar cuenta',
           detail: err.error.message || err.message || 'Ocurrió un error al actualizar la cuenta',
+        });
+      },
+    });
+  }
+
+    deleteAccount(account: AccountModel) {
+    this.isLoading = true;
+    this.businessService.deleteAccount(account.idAccount!).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Cuenta eliminada',
+          detail: 'La cuenta se ha eliminado exitosamente',
+        });
+        this.isLoading = false;
+        this.viewDialogForm = false;
+        this.loadCuentas();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error al eliminar cuenta',
+          detail: err.error.message || err.message || 'Ocurrió un error al eliminar la cuenta',
         });
       },
     });

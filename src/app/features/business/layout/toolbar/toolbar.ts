@@ -6,6 +6,7 @@ import { ButtonDirective, ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { AuthService } from '../../../../core/services/auth.service';
 import { Router } from '@angular/router';
+import { fromEvent, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-toolbar',
@@ -19,10 +20,21 @@ export class ToolbarComponent {
   items: MenuItem[] | undefined;
   authService = inject(AuthService);
   private router = inject(Router);
-  isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  isDarkMode$ = this.createDarkModeObservable();
   clickToggleSidebar() {
     this.toggleSidebar.emit();
   }
+
+
+   private createDarkModeObservable() {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    return fromEvent<MediaQueryListEvent>(mediaQuery, 'change').pipe(
+      map(event => event.matches),
+      startWith(mediaQuery.matches) // Valor inicial
+    );
+  }
+
 
   ngOnInit() {
     this.items = [
