@@ -125,6 +125,8 @@ export class CategoriesComponent implements OnInit {
     } else if ($event.key === 'delete') {
       const category: CategoriesModel = $event.value;
       this.deleteCategorie(category);
+    } else if ($event.key === 'create') {
+      this.newCategoria();
     }
   }
 

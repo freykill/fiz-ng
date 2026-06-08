@@ -1,42 +1,128 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { ButtonDirective } from 'primeng/button';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 import { BusinessService } from '../../../../core/services/business.service';
-import { AccountSummary, CategoryExpense, DashboardSummary, RecentTransaction } from '../../models/dashboard.model';
+import {
+  AccountSummary,
+  CategoryExpense,
+  DashboardSummary,
+  MonthlyEvolution,
+  RecentTransaction,
+} from '../../models/dashboard.model';
 import { MenuItem, MessageService } from 'primeng/api';
 import { BehaviorSubject } from 'rxjs';
 import { Router } from '@angular/router';
 import { FizPageHeader } from '../../../../shared/components';
+import { TransactionEventsService } from '../../../../core/services/transaction-events.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+/** Fila de la evolución mensual con alturas ya normalizadas para el gráfico de barras CSS. */
+interface MonthlyEvolutionView {
+  label: string;
+  income: number;
+  expense: number;
+  incomeHeight: number;
+  expenseHeight: number;
+}
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, FizPageHeader],
+  imports: [CommonModule, FizPageHeader, ButtonModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
-
   breadcrumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/principal/dashboard' };
   breadcrumbItems: MenuItem[] = [{ label: 'Finanzas' }, { label: 'Dashboard' }];
 
   businessService = inject(BusinessService);
   messageService = inject(MessageService);
   routerService = inject(Router);
+  private transactionEvents = inject(TransactionEventsService);
+  private destroyRef = inject(DestroyRef);
+
+  /** Primer día del mes seleccionado (controla el período de todo el dashboard). */
+  selectedMonth: Date = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
   dashboardSummary$ = new BehaviorSubject<DashboardSummary | null>(null);
   accountsSummary$ = new BehaviorSubject<AccountSummary[]>([]);
   recentTransactions$ = new BehaviorSubject<RecentTransaction[]>([]);
   expenseByCategory$ = new BehaviorSubject<CategoryExpense[]>([]);
+  incomeByCategory$ = new BehaviorSubject<CategoryExpense[] | null>(null);
+  monthlyEvolution$ = new BehaviorSubject<MonthlyEvolutionView[] | null>(null);
+
+  /** Onboarding: true cuando ya cargaron las cuentas y el usuario no tiene ninguna. */
+  accountsLoaded = false;
+  showOnboarding = false;
 
   ngOnInit(): void {
     this.loadDashboardData();
+
+    // Refresca el dashboard cuando se registra un movimiento desde el registro rápido.
+    this.transactionEvents.created$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadDashboardData());
   }
 
-  loadDashboardData() {
+  // ---------- Selector de período ----------
 
-    this.businessService.getDashboardSummary().subscribe({
+  get monthLabel(): string {
+    const label = this.selectedMonth.toLocaleDateString('es', { month: 'long', year: 'numeric' });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  /** No se puede avanzar más allá del mes actual. */
+  get canGoNext(): boolean {
+    const now = new Date();
+    return (
+      this.selectedMonth.getFullYear() < now.getFullYear() ||
+      (this.selectedMonth.getFullYear() === now.getFullYear() && this.selectedMonth.getMonth() < now.getMonth())
+    );
+  }
+
+  get isCurrentMonth(): boolean {
+    const now = new Date();
+    return this.selectedMonth.getFullYear() === now.getFullYear() && this.selectedMonth.getMonth() === now.getMonth();
+  }
+
+  prevMonth() {
+    this.selectedMonth = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth() - 1, 1);
+    this.loadDashboardData();
+  }
+
+  nextMonth() {
+    if (!this.canGoNext) return;
+    this.selectedMonth = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth() + 1, 1);
+    this.loadDashboardData();
+  }
+
+  goToCurrentMonth() {
+    if (this.isCurrentMonth) return;
+    this.selectedMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    this.loadDashboardData();
+  }
+
+  private fmt(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private monthRange(): { startDate: string; endDate: string } {
+    const start = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth(), 1);
+    const end = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth() + 1, 0);
+    return { startDate: this.fmt(start), endDate: this.fmt(end) };
+  }
+
+  // ---------- Carga de datos ----------
+
+  loadDashboardData() {
+    const { startDate, endDate } = this.monthRange();
+
+    this.businessService.getDashboardSummary(startDate, endDate).subscribe({
       next: (resp) => {
-        if(resp.data){
+        if (resp.data) {
           this.dashboardSummary$.next(resp.data);
         }
       },
@@ -46,69 +132,100 @@ export class Dashboard implements OnInit {
       },
     });
 
+    this.businessService.getAccountsSummary().subscribe({
+      next: (resp) => {
+        if (resp.data) {
+          this.accountsSummary$.next(resp.data);
+        }
+        this.accountsLoaded = true;
+        this.showOnboarding = (resp.data?.length ?? 0) === 0;
+      },
+      error: (err) => {
+        console.error('Error loading accounts summary:', err);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error loading accounts summary' });
+      },
+    });
 
-  this.businessService.getAccountsSummary().subscribe({
-    next: (resp) => {
-      if (resp.data) {
-        this.accountsSummary$.next(resp.data);
-      }
-    },
-    error: (err) => {
-      console.error('Error loading accounts summary:', err);
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error loading accounts summary' });
-    },
-  });
+    this.businessService.getRecentTransactions().subscribe({
+      next: (resp) => {
+        if (resp.data) {
+          this.recentTransactions$.next(resp.data);
+        }
+      },
+      error: (err) => {
+        console.error('Error loading recent transactions:', err);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error loading recent transactions' });
+      },
+    });
 
+    this.businessService.getExpensesByCategory(startDate, endDate).subscribe({
+      next: (resp) => {
+        if (resp.data) {
+          this.expenseByCategory$.next(resp.data);
+        }
+      },
+      error: (err) => {
+        console.error('Error loading expenses by category:', err);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error loading expenses by category' });
+      },
+    });
 
-   this.businessService.getRecentTransactions().subscribe({
-    next: (resp) => {
-      if (resp.data) {
-        this.recentTransactions$.next(resp.data);
-      }
-    },
-    error: (err) => {
-      console.error('Error loading recent transactions:', err);
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error loading recent transactions' });
-    },
-  });
+    this.incomeByCategory$.next(null);
+    this.businessService.getIncomeByCategory(startDate, endDate).subscribe({
+      next: (resp) => this.incomeByCategory$.next(resp.data ?? []),
+      error: (err) => {
+        console.error('Error loading income by category:', err);
+        this.incomeByCategory$.next([]);
+      },
+    });
 
-
-  this.businessService.getExpensesByCategory().subscribe({
-    next: (resp) => {
-      if (resp.data) {
-        this.expenseByCategory$.next(resp.data);
-      }
-    },
-    error: (err) => {
-      console.error('Error loading expenses by category:', err);
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Error loading expenses by category  ',
-      });
-    },
-  });
-
-
-
-
-
-
-
+    this.loadMonthlyEvolution();
   }
+
+  private loadMonthlyEvolution() {
+    // Ventana de 6 meses terminando en el mes seleccionado.
+    const start = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth() - 5, 1);
+    const end = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth() + 1, 0);
+
+    this.monthlyEvolution$.next(null);
+    this.businessService.getMonthlyEvolution(this.fmt(start), this.fmt(end)).subscribe({
+      next: (resp) => this.monthlyEvolution$.next(this.toEvolutionView(resp.data ?? [])),
+      error: (err) => {
+        console.error('Error loading monthly evolution:', err);
+        this.monthlyEvolution$.next([]);
+      },
+    });
+  }
+
+  private toEvolutionView(data: MonthlyEvolution[]): MonthlyEvolutionView[] {
+    const max = Math.max(1, ...data.map((d) => Math.max(d.income, d.expense)));
+    return data.map((d) => ({
+      label: this.shortMonthLabel(d.month),
+      income: d.income,
+      expense: d.expense,
+      incomeHeight: Math.round((d.income / max) * 100),
+      expenseHeight: Math.round((d.expense / max) * 100),
+    }));
+  }
+
+  /** Acepta 'YYYY-MM' o 'YYYY-MM-DD' y devuelve un label corto tipo 'jun'. */
+  private shortMonthLabel(month: string): string {
+    const parts = month.split('-');
+    const year = Number(parts[0]);
+    const monthIndex = Number(parts[1]) - 1;
+    const date = new Date(year, monthIndex, 1);
+    return date.toLocaleDateString('es', { month: 'short' }).replace('.', '');
+  }
+
+  // ---------- Navegación accionable ----------
 
   goTo(route: string) {
     this.routerService.navigate([route]);
   }
 
-
-
-  accounts = [
-    { idAccount: 1, name: 'Banco Pichincha', type: 'BANK', balance: 5420.5 },
-    { idAccount: 2, name: 'Efectivo', type: 'CASH', balance: 250.0 },
-    { idAccount: 3, name: 'Tarjeta Visa', type: 'CARD', balance: -1200.0 },
-  ];
-
-
-
+  goToTransactions(type?: 'INCOME' | 'EXPENSE') {
+    this.routerService.navigate(['/principal/transactions'], {
+      queryParams: type ? { type } : {},
+    });
+  }
 }

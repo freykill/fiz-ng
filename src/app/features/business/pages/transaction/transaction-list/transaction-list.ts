@@ -6,10 +6,11 @@ import { AccountModel } from '../../../models/account.model';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from "primeng/button";
 import { ConfirmationService } from 'primeng/api';
+import { FizEmptyState } from '../../../../../shared/components';
 
 @Component({
   selector: 'app-transaction-list',
-  imports: [TableModule, CommonModule, ButtonDirective],
+  imports: [TableModule, CommonModule, ButtonDirective, FizEmptyState],
   templateUrl: './transaction-list.html',
   styleUrl: './transaction-list.css',
 })
@@ -37,6 +38,10 @@ export class TransactionList {
 
   edit(transaction: TransactionModel) {
     this.acciones.emit({ key: 'edit', value: transaction });
+  }
+
+  create() {
+    this.acciones.emit({ key: 'create', value: null as any });
   }
 
   delete(transaction: TransactionModel) {

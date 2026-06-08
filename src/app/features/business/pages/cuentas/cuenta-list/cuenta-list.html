@@ -34,12 +34,12 @@
 
 </div>
 
-<div class="mt-5">
-  @if(accounts.length === 0){
-  <div
-    class=" w-full h-25 text-gray-500 dark:text-fiz-text-3  flex flex-col gap-1 items-center justify-center">
-    <i class="pi pi-info-circle"></i>
-    <h4>Sin Datos</h4>
-  </div>
-  }
-</div>
+@if(accounts.length === 0){
+  <fiz-empty-state
+    icon="pi pi-wallet"
+    title="Aún no tienes cuentas"
+    description="Crea tu primera cuenta (banco, efectivo o tarjeta) para empezar a registrar tus movimientos."
+  >
+    <button pButton icon="pi pi-plus" (click)="create()">Crear cuenta</button>
+  </fiz-empty-state>
+}

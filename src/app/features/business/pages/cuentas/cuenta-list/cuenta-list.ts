@@ -3,10 +3,12 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { AccountModel } from '../../../models/account.model';
 import { Menu } from "primeng/menu";
 import { CommonModule } from '@angular/common';
+import { ButtonDirective } from 'primeng/button';
+import { FizEmptyState } from '../../../../../shared/components';
 
 @Component({
   selector: 'app-cuenta-list',
-  imports: [Menu, CommonModule],
+  imports: [Menu, CommonModule, ButtonDirective, FizEmptyState],
   templateUrl: './cuenta-list.html',
   styleUrl: './cuenta-list.css',
 })
@@ -53,6 +55,10 @@ export class CuentaList {
 
   viewLess() {
     this.acciones.emit({ key: 'viewLess', value: null });
+  }
+
+  create() {
+    this.acciones.emit({ key: 'create', value: null });
   }
 
   getBackgroundColor(hex: string): string {

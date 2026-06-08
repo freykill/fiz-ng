@@ -48,7 +48,7 @@
       </td>
 
       <td class="border-gray-100! bg-white! py-4! font-medium text-gray-600 dark:border-fiz-border! dark:bg-fiz-surface! dark:text-fiz-text-2">
-        {{ transaction.transactionDate }}
+        {{ transaction.transactionDate | date: 'dd/MM/yyyy' }}
       </td>
 
       <td class="border-gray-100! bg-white! py-4! dark:border-fiz-border! dark:bg-fiz-surface!">
@@ -56,7 +56,7 @@
           class="min-w-25 font-bold"
           [ngClass]="{ 'text-green-500': transaction.type === 'INCOME', 'text-red-500': transaction.type === 'EXPENSE' }"
         >
-          {{ transaction.type === 'INCOME' ? '+' : transaction.type === 'EXPENSE' ? '-' : '' }} {{ transaction.amount }}
+          {{ transaction.type === 'INCOME' ? '+' : transaction.type === 'EXPENSE' ? '-' : '' }}${{ transaction.amount | number: '1.2-2' }}
         </div>
       </td>
 
@@ -85,9 +85,15 @@
     <tr>
       <td
         [attr.colspan]="7"
-        class="border-gray-100! bg-white! p-8! text-center! text-sm! text-gray-500! dark:border-fiz-border! dark:bg-fiz-surface! dark:text-fiz-text-3!"
+        class="border-gray-100! bg-white! p-2! dark:border-fiz-border! dark:bg-fiz-surface!"
       >
-        No se encontraron transacciones.
+        <fiz-empty-state
+          icon="pi pi-receipt"
+          title="No hay transacciones para mostrar"
+          description="Registra tu primer ingreso o gasto, o ajusta los filtros para ver otros movimientos."
+        >
+          <button pButton icon="pi pi-plus" (click)="create()">Nueva transacción</button>
+        </fiz-empty-state>
       </td>
     </tr>
   </ng-template>

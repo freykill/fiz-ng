@@ -5,9 +5,10 @@ import { ToolbarComponent } from './toolbar/toolbar';
 import { CommonModule } from '@angular/common';
 import { Toast } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { QuickAddComponent } from './quick-add/quick-add';
 
 @Component({
-  imports: [RouterOutlet, SidebarComponent, ToolbarComponent, CommonModule, Toast, ConfirmDialogModule],
+  imports: [RouterOutlet, SidebarComponent, ToolbarComponent, CommonModule, Toast, ConfirmDialogModule, QuickAddComponent],
   selector: 'business-layout',
   template: `
     <div class=" w-screen h-screen flex flex-col relative bg-white dark:bg-fiz-bg">
@@ -28,6 +29,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
         </main>
 
       </div>
+
+      <app-quick-add></app-quick-add>
     </div>
   `,
 })

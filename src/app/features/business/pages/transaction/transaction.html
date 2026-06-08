@@ -5,33 +5,129 @@
     [breadcrumbHome]="breadcrumbHome"
     [breadcrumbItems]="breadcrumbItems"
   >
-    <button page-actions icon="pi pi-plus" (click)="newTransaction()" pButton>Nueva transaccion</button>
+    <div page-actions class="flex items-center gap-2">
+      <button
+        icon="pi pi-download"
+        severity="secondary"
+        [outlined]="true"
+        (click)="exportCsv()"
+        pButton
+      >
+        Exportar
+      </button>
+      <button icon="pi pi-plus" (click)="newTransaction()" pButton>Nueva transaccion</button>
+    </div>
   </fiz-page-header>
 
   <fiz-data-panel title="Movimientos" description="Consulta, filtra y administra tus transacciones.">
-    <div panel-actions class="flex flex-col gap-3 lg:flex-row lg:items-center">
-      <div class="min-w-0">
-        <p-selectbutton
-          [options]="stateOptions"
-          [(ngModel)]="currentType"
-          size="small"
-          (onChange)="changeType()"
-          optionLabel="label"
-          optionValue="value"
-        >
-          <ng-template #item let-item>
-            <i [class]="item.icon"></i>
-            <span>{{ item.label }}</span>
-          </ng-template>
-        </p-selectbutton>
+    <div panel-actions class="flex flex-col gap-3">
+      <!-- Fila 1: tipo + búsqueda -->
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div class="min-w-0">
+          <p-selectbutton
+            [options]="stateOptions"
+            [(ngModel)]="currentType"
+            size="small"
+            (onChange)="changeType()"
+            optionLabel="label"
+            optionValue="value"
+          >
+            <ng-template #item let-item>
+              <i [class]="item.icon"></i>
+              <span>{{ item.label }}</span>
+            </ng-template>
+          </p-selectbutton>
+        </div>
+
+        <div class="w-full lg:w-80">
+          <p-iconfield>
+            <p-inputicon class="pi pi-search" />
+            <input pInputText class="w-full" (input)="filter($event)" placeholder="Buscar transacciones" type="text" />
+          </p-iconfield>
+        </div>
       </div>
 
-      <div class="w-full lg:w-80">
-        <p-iconfield>
-          <p-inputicon class="pi pi-search" />
-          <input pInputText class="w-full" (input)="filter($event)" placeholder="Buscar transacciones" type="text" />
-        </p-iconfield>
+      <!-- Fila 2: filtros avanzados -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <p-select
+          [(ngModel)]="filterAccount"
+          (onChange)="onAccountChange()"
+          [options]="accountsOptiones"
+          optionLabel="name"
+          optionValue="idAccount"
+          [showClear]="true"
+          [appendTo]="'body'"
+          placeholder="Todas las cuentas"
+          styleClass="w-full sm:w-48"
+        />
+
+        <p-select
+          [(ngModel)]="filterCategory"
+          (onChange)="onCategoryChange()"
+          [options]="categoryFilterOptions"
+          optionLabel="name"
+          optionValue="idCategory"
+          filter="true"
+          [showClear]="true"
+          [appendTo]="'body'"
+          placeholder="Todas las categorías"
+          styleClass="w-full sm:w-52"
+        >
+          <ng-template let-cat #item>
+            <span class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full" [style.background]="cat.color"></span>{{ cat.name }}
+            </span>
+          </ng-template>
+        </p-select>
+
+        <p-datepicker
+          [(ngModel)]="filterDateRange"
+          (onSelect)="onDateRangeChange()"
+          (onClear)="clearDateRange()"
+          selectionMode="range"
+          [readonlyInput]="true"
+          [showButtonBar]="true"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+          placeholder="Rango de fechas"
+          styleClass="w-full sm:w-64"
+        />
+
+        @if (hasActiveFilters) {
+          <button
+            type="button"
+            (click)="clearFilters()"
+            class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-fiz-error hover:bg-red-50 dark:hover:bg-fiz-elevated"
+          >
+            <i class="pi pi-times text-xs"></i> Limpiar filtros
+          </button>
+        }
       </div>
+
+      <!-- Chips de filtros activos -->
+      @if (hasActiveFilters) {
+        <div class="flex flex-wrap items-center gap-2">
+          @if (filterAccount != null) {
+            <span class="flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 dark:bg-fiz-elevated dark:text-fiz-text-2">
+              <i class="pi pi-wallet text-xs"></i> {{ selectedAccountName }}
+              <i class="pi pi-times cursor-pointer hover:text-fiz-error" (click)="clearAccount()"></i>
+            </span>
+          }
+          @if (filterCategory != null) {
+            <span class="flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 dark:bg-fiz-elevated dark:text-fiz-text-2">
+              <i class="pi pi-tag text-xs"></i> {{ selectedCategoryName }}
+              <i class="pi pi-times cursor-pointer hover:text-fiz-error" (click)="clearCategory()"></i>
+            </span>
+          }
+          @if (filterDateRange && filterDateRange[0]) {
+            <span class="flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 dark:bg-fiz-elevated dark:text-fiz-text-2">
+              <i class="pi pi-calendar text-xs"></i> {{ dateRangeLabel }}
+              <i class="pi pi-times cursor-pointer hover:text-fiz-error" (click)="clearDateRange()"></i>
+            </span>
+          }
+        </div>
+      }
     </div>
 
     <app-transaction-list

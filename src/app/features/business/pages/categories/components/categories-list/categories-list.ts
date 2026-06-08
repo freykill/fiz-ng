@@ -5,10 +5,11 @@ import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { TooltipModule } from 'primeng/tooltip';
+import { FizEmptyState } from '../../../../../../shared/components';
 
 @Component({
   selector: 'app-categories-list',
-  imports: [CommonModule, ButtonModule, MenuModule, TooltipModule],
+  imports: [CommonModule, ButtonModule, MenuModule, TooltipModule, FizEmptyState],
   templateUrl: './categories-list.html',
   styleUrl: './categories-list.css',
 })
@@ -55,6 +56,10 @@ export class CategoriesList {
 
   viewLess() {
     this.acciones.emit({ key: 'viewLess', value: null });
+  }
+
+  create() {
+    this.acciones.emit({ key: 'create', value: null });
   }
 
   getBackgroundColor(hex: string): string {

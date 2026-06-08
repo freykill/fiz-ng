@@ -71,6 +71,8 @@ export class CuentasComponent implements OnInit {
     } else if ($event.key === 'edit') {
       this.cuentaSelected = $event.value;
       this.viewDialogForm = true;
+    } else if ($event.key === 'create') {
+      this.newAccount();
     }
   }
 

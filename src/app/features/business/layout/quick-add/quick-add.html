@@ -1,0 +1,144 @@
+<!-- Botón flotante de registro rápido -->
+<button
+  type="button"
+  pTooltip="Registrar movimiento"
+  tooltipPosition="left"
+  (click)="open()"
+  aria-label="Registro rápido"
+  class="fixed bottom-6 right-6 z-40 flex h-14 cursor-pointer w-14 items-center justify-center rounded-full bg-fiz-purple text-white shadow-xl  ring-fiz-purple/20 transition-all duration-200 hover:scale-105 hover:bg-fiz-purple-dark active:scale-95 md:bottom-8 md:right-8"
+>
+  <i class="pi pi-plus text-2xl font-bold"></i>
+</button>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!isLoading"
+  [closeOnEscape]="!isLoading"
+  [dismissableMask]="!isLoading"
+  (onShow)="onShow()"
+  [style]="{ width: '28rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <ng-template #header>
+    <div class="flex flex-col">
+      <h4 class="text-lg font-semibold">Registro rápido</h4>
+      <p class="text-xs text-fiz-text-3">Anota el movimiento en segundos</p>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="form" class="flex flex-col gap-4 pt-1">
+    <!-- Tipo: Gasto / Ingreso -->
+    <p-selectbutton
+      [options]="typeOptions"
+      formControlName="type"
+      optionLabel="label"
+      optionValue="value"
+      [allowEmpty]="false"
+      styleClass="w-full"
+    >
+      <ng-template #item let-item>
+        <span class="flex items-center justify-center gap-2"><i [class]="item.icon"></i>{{ item.label }}</span>
+      </ng-template>
+    </p-selectbutton>
+
+    <!-- Monto (protagonista) -->
+    <div class="flex flex-col items-center gap-1 py-2">
+      <p-inputnumber
+        inputId="quickAmount"
+        formControlName="amount"
+        mode="currency"
+        currency="USD"
+        locale="en-US"
+        [minFractionDigits]="2"
+        [maxFractionDigits]="2"
+        placeholder="$0.00"
+        inputStyleClass="text-center! text-3xl! font-bold! border-0! bg-transparent! shadow-none! w-56!"
+      />
+      @if (getError('amount')) {
+        <span class="text-xs text-red-500">{{ getError('amount') }}</span>
+      }
+    </div>
+
+    <!-- Descripción -->
+    <div class="flex flex-col gap-1">
+      <input
+        pInputText
+        formControlName="description"
+        placeholder="¿En qué fue? Ej: Supermercado"
+        class="w-full"
+      />
+      @if (getError('description')) {
+        <span class="pl-1 text-xs text-red-500">{{ getError('description') }}</span>
+      }
+    </div>
+
+    <!-- Cuenta + Categoría -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-fiz-text-3">Cuenta</label>
+        <p-select
+          formControlName="account"
+          [options]="accounts"
+          optionLabel="name"
+          optionValue="idAccount"
+          [appendTo]="'body'"
+          placeholder="Cuenta"
+          styleClass="w-full"
+        />
+        @if (getError('account')) {
+          <span class="text-xs text-red-500">{{ getError('account') }}</span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-fiz-text-3">Categoría</label>
+        <p-select
+          formControlName="category"
+          [options]="categoriesFiltered"
+          optionLabel="name"
+          optionValue="idCategory"
+          [appendTo]="'body'"
+          [showClear]="true"
+          placeholder="Sin categoría"
+          styleClass="w-full"
+        >
+          <ng-template let-cat #item>
+            <span class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full" [style.background]="cat.color"></span>{{ cat.name }}
+            </span>
+          </ng-template>
+        </p-select>
+      </div>
+    </div>
+
+    <!-- Fecha (por defecto hoy) -->
+    <div class="flex items-center justify-between gap-3">
+      <label class="text-xs text-fiz-text-3">Fecha</label>
+      <p-datepicker
+        formControlName="date"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        appendTo="body"
+      />
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex w-full justify-end gap-2">
+      <p-button
+        [disabled]="isLoading"
+        label="Cancelar"
+        severity="secondary"
+        [text]="true"
+        (click)="close()"
+      />
+      <p-button [disabled]="isLoading" (click)="save()">
+        <i class="pi" [ngClass]="{ 'pi-check': !isLoading, 'pi-spin pi-spinner': isLoading }"></i>
+        <span class="ml-1">Guardar</span>
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
