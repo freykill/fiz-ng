@@ -1,8 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { MenuItem } from 'primeng/api';
 import { MenuModule } from 'primeng/menu';
+
+type SidebarChild = {
+  label: string;
+  icon: string;
+  route: string;
+};
+
+type SidebarMenuItem = {
+  label: string;
+  icon: string;
+  children: SidebarChild[];
+};
 
 @Component({
   selector: 'app-sidebar',
@@ -16,7 +27,7 @@ export class SidebarComponent implements OnInit {
   currentRuta = '';
   expandedIndex: number | null = null;
 
-  menu = [
+  menu: SidebarMenuItem[] = [
     // {
     //   label: 'Dashboard',
     //   icon: 'pi pi-home',
@@ -37,9 +48,9 @@ export class SidebarComponent implements OnInit {
 
     {
       label: 'Configuracion',
-      icon: 'pi pi-tags',
+      icon: 'pi pi-cog',
       children: [
-        { label: 'Usuarios', icon: 'pi pi-tag', route: '/principal/users' },
+        { label: 'Perfil', icon: 'pi pi-user', route: '/principal/usuarios' },
       ],
     },
 
@@ -63,16 +74,20 @@ export class SidebarComponent implements OnInit {
     this.currentRuta = route;
   }
 
-  contieneRuta(child?: { label: string; icon: string; route: string }[]): boolean {
+  contieneRuta(child?: SidebarChild[]): boolean {
     if (!child) return false;
 
     for (const element of child) {
-      if (this.currentRuta.includes(element.route)) {
+      if (this.isRouteActive(element.route)) {
         return true;
       }
     }
 
     return false;
+  }
+
+  isRouteActive(route: string): boolean {
+    return this.currentRuta === route || this.currentRuta.startsWith(`${route}/`);
   }
 
   toggleSubmenu(idx: number) {

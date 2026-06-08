@@ -9,6 +9,7 @@ import { BusinessService } from '../../../../core/services/business.service';
 import { MessageService } from 'primeng/api';
 import { CategoriesList } from "./components/categories-list/categories-list";
 import { BehaviorSubject, catchError, combineLatest, finalize, map, Observable, of, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs';
+import { emptyPaginated } from '../../../../core/common/response.model';
 
 import { TooltipModule } from 'primeng/tooltip';
 import { InputText } from "primeng/inputtext";
@@ -16,6 +17,8 @@ import { BlockUIModule } from 'primeng/blockui';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
+import { MenuItem } from 'primeng/api';
+import { FizDataPanel, FizPageHeader } from '../../../../shared/components';
 
 
 
@@ -33,7 +36,9 @@ import { InputIcon } from "primeng/inputicon";
     BlockUIModule,
     ProgressSpinnerModule,
     IconField,
-    InputIcon
+    InputIcon,
+    FizPageHeader,
+    FizDataPanel,
 ],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
@@ -41,6 +46,8 @@ import { InputIcon } from "primeng/inputicon";
 export class CategoriesComponent implements OnInit {
   businessService = inject(BusinessService);
   messageService = inject(MessageService);
+  breadcrumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/principal/dashboard' };
+  breadcrumbItems: MenuItem[] = [{ label: 'Finanzas' }, { label: 'Categorias' }];
   visibleCount: number = 10;
   currentType: string = 'INCOME';
   viewDialogForm = false;
@@ -50,9 +57,9 @@ export class CategoriesComponent implements OnInit {
   isLoading: boolean = false;
 
   stateOptions: any[] = [
-    { label: 'Ingresos', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
-    { label: 'Gastos', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
-    { label: 'Todos', value: '', icon: 'pi pi-list' },
+    { label: '', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
+    { label: '', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
+    { label: '', value: '', icon: 'pi pi-list' },
   ];
 
   categories$: Observable<CategoriesModel[]> = of([]);
@@ -75,18 +82,18 @@ export class CategoriesComponent implements OnInit {
     const categoriesSource$ = combineLatest([this.refreshTrigger$, this.typeFilter$]).pipe(
       tap(() => this.isLoading$.next(true)),
       switchMap(([_, type]) => {
-        return this.businessService.getCategories(type).pipe(
+        return this.businessService.getCategories({ type, limit: 100 }).pipe(
           catchError((err) => {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
               detail: 'No se pudieron cargar las categorías',
             });
-            return of({ data: [] }); // Retorna un array vacío en caso de error para evitar que la app se rompa
+            return of({ data: emptyPaginated<CategoriesModel>() }); // Paginado vacío para no romper la lista
           }),
         );
       }),
-      map((resp) => resp?.data || []),
+      map((resp) => resp?.data?.items ?? []),
       tap(() => this.isLoading$.next(false)),
     );
 

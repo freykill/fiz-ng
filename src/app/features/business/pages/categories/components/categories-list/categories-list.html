@@ -2,7 +2,7 @@
 
   @for(categorie of categories; track categorie.idCategory ){
 
-  <div class="grid grid-cols-[auto_1fr_auto] w-full h-20 items-center border rounded-xl p-4 border-gray-300 dark:border-gray-700 dark:bg-gray-800 gap-4">
+  <div class="grid grid-cols-[auto_1fr_auto] w-full h-20 items-center border rounded-xl p-4 border-gray-200 bg-white dark:border-fiz-border dark:bg-fiz-card gap-4">
 
     <div [ngStyle]="{
         'background-color': getBackgroundColor(categorie.color),
@@ -12,15 +12,15 @@
     </div>
 
     <div class="overflow-hidden">
-      <h4 class="truncate cursor-pointer dark:text-white">{{ categorie.name }}</h4>
+      <h4 class="truncate cursor-pointer text-gray-800 dark:text-fiz-text">{{ categorie.name }}</h4>
       <div class="flex items-center gap-2">
         <div class="w-3 h-3 rounded-full" [ngStyle]="{'background-color': categorie.color}"></div>
-        <span class="text-gray-500 dark:text-gray-400">{{ categorie.color }}</span>
+        <span class="text-gray-500 dark:text-fiz-text-3">{{ categorie.color }}</span>
       </div>
     </div>
 
     <div class="pr-3 ">
-      <i (click)="selectedCategory = categorie ; menu.toggle($event)" class="pi pi-ellipsis-v cursor-pointer hover:font-bold! hover:text-fiz-info dark:text-gray-400 dark:hover:text-fiz-info"></i>
+      <i (click)="selectedCategory = categorie ; menu.toggle($event)" class="pi pi-ellipsis-v cursor-pointer hover:font-bold! hover:text-fiz-info text-gray-400 dark:text-fiz-text-3 dark:hover:text-fiz-info"></i>
       <p-menu #menu [model]="items" [popup]="true"  [appendTo]="'body'" />
     </div>
 
@@ -33,7 +33,7 @@
 <div class="mt-5">
   @if(categories.length === 0){
   <div
-    class="border w-full h-25 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 rounded-xl flex flex-col gap-1 items-center justify-center">
+    class=" w-full h-25 text-gray-500 dark:text-fiz-text-3 flex flex-col gap-1 items-center justify-center">
     <i class="pi pi-info-circle"></i>
     <h4>Sin Datos</h4>
   </div>

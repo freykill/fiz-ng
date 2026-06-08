@@ -1,25 +1,24 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import Aura from '@primeuix/themes/aura';
-
-import { routes } from './app.routes';
-import { providePrimeNG } from 'primeng/config';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ConfirmationService, MessageService } from 'primeng/api';
 import { definePreset } from '@primeuix/themes';
-import { authInterceptorFn } from './core/interceptors/auth.interceptor';
+import Aura from '@primeuix/themes/aura';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { providePrimeNG } from 'primeng/config';
 
-// FIZ Brand Preset — basado en el brand guide oficial
+import { authInterceptorFn } from './core/interceptors/auth.interceptor';
+import { routes } from './app.routes';
+
 const FizPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50:  '#f5f3ff',
+      50: '#f5f3ff',
       100: '#ede9fe',
       200: '#ddd6fe',
       300: '#c4b5fd',
       400: '#a78bfa',
-      500: '#7B5BFF', // Purple — color primario FIZ
-      600: '#6869FF', // Indigo FIZ
+      500: '#7b5bff',
+      600: '#6869ff',
       700: '#5046e5',
       800: '#3b32c4',
       900: '#2d26a6',
@@ -28,9 +27,9 @@ const FizPreset = definePreset(Aura, {
     colorScheme: {
       light: {
         surface: {
-          0:   '#ffffff',
-          50:  '#F5F7FA',
-          100: '#EDF0F5',
+          0: '#ffffff',
+          50: '#f5f7fa',
+          100: '#edf0f5',
           200: '#e2e8f0',
           300: '#cbd5e1',
           400: '#94a3b8',
@@ -44,20 +43,18 @@ const FizPreset = definePreset(Aura, {
       },
       dark: {
         surface: {
-          // ── Escala 0 (más claro) → 950 (más oscuro) ──────────
-          // En dark mode: 0=texto blanco, 950=fondo más profundo
-          0:   '#ffffff',     // texto principal
-          50:  '#e2e8f0',     // texto secundario fuerte
-          100: '#A0AEC0',     // texto secundario  — FIZ text-2
-          200: '#718096',     // texto muted
-          300: '#4A5568',     // texto muy muted   — FIZ text-3
-          400: 'oklch(70.7% 0.022 261.325)',  // text    // separadores sutiles
-          500: '#252D3D',     // bordes principales — FIZ border
-          600: '#1C222E',     // superficies elevadas (popovers) — FIZ elevated
-          700: '#151B2B', // tabla     // fondo de tarjetas — FIZ card
-          800: '#0F1420', //    // fondo principal   — FIZ surface
-          900: '#0D1219',     // fondo alternativo
-          950: 'oklch(27.8% 0.033 256.848)',     // fondo más profundo — FIZ bg
+          0: '#ffffff',
+          50: '#f8fafc',
+          100: '#e5e7eb',
+          200: '#cbd5e1',
+          300: '#94a3b8',
+          400: '#64748b',
+          500: '#475569',
+          600: '#2f3b52',
+          700: '#172033',
+          800: '#0b1220',
+          900: '#080d17',
+          950: '#050812',
         },
       },
     },
@@ -75,10 +72,7 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: FizPreset,
         options: {
-          // La app detecta dark mode por prefers-color-scheme (igual que Tailwind v4)
-          darkModeSelector: 'system',
-          // PrimeNG se inyecta en su propia capa CSS para que las
-          // utilities de Tailwind siempre tengan mayor prioridad
+          darkModeSelector: '.dark',
           cssLayer: {
             name: 'primeng',
             order: 'theme, base, primeng, utilities',

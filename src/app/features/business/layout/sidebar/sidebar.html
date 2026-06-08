@@ -1,80 +1,51 @@
-<div class="w-full h-full flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700">
-
-  <!-- ── Brand Header ─────────────────────────────── -->
-  <div class="px-5 py-5 border-b border-gray-100 dark:border-gray-800">
-    <div class="flex items-center gap-3">
-      <!-- <div class="w-9 h-9 rounded-xl bg-fiz-purple flex items-center justify-center shrink-0 shadow-sm">
-        <i class="pi pi-chart-line text-white text-sm"></i>
-      </div> -->
-      <div class="leading-tight">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white ">FIZ Finance</h1>
-        <p class="text-xs text-gray-400 dark:text-gray-500">Panel de control</p>
-      </div>
+<aside class="sidebar-shell" >
+  <!-- <header class="sidebar-brand">
+    <div class="brand-copy">
+      <h1>FIZ Finance</h1>
+      <p>Panel de control</p>
     </div>
-  </div>
+  </header> -->
 
-  <!-- ── Navigation ────────────────────────────────── -->
-  <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
+  <nav class="sidebar-nav" aria-label="Menu principal">
+    <p class="nav-eyebrow">Principal</p>
+
     @for (item of menu; track idx; let idx = $index) {
+      <section class="nav-group" [class.is-open]="expandedIndex === idx" [class.is-active]="contieneRuta(item.children)">
+        <button
+          type="button"
+          class="nav-parent"
+          [class.is-active]="contieneRuta(item.children)"
+          [attr.aria-expanded]="expandedIndex === idx"
+          (click)="toggleSubmenu(idx)"
+        >
+          <span class="nav-icon">
+            <i class="pi" [ngClass]="item.icon"></i>
+          </span>
+          <span class="nav-label">{{ item.label }}</span>
+          <i class="pi pi-angle-right nav-caret" [class.is-open]="expandedIndex === idx"></i>
+        </button>
 
-      <!-- Parent item -->
-      <button
-        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer
-               text-gray-500 dark:text-gray-400
-               hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-800 dark:hover:text-gray-200"
-        [ngClass]="{
-          'bg-gray-200 dark:bg-gray-700 text-fiz-purple dark:text-fiz-purple-dark!': contieneRuta(item.children)
-        }"
-        (click)="item.children ? toggleSubmenu(idx) : null"
-      >
-        <i class="pi text-base w-4 text-center shrink-0" [ngClass]="item.icon"></i>
-        <span class="flex-1 text-left truncate">{{ item.label }}</span>
-        @if (item.children) {
-          <i
-            class="pi pi-angle-right text-xs shrink-0 transition-transform duration-200"
-            [ngClass]="expandedIndex === idx ? 'rotate-90' : ''"
-          ></i>
+        @if (expandedIndex === idx) {
+          <div class="nav-children">
+            @for (child of item.children; track child.route) {
+              <button
+                type="button"
+                class="nav-child"
+                [class.is-active]="isRouteActive(child.route)"
+                (click)="navigateTo(child.route)"
+              >
+                <span class="child-icon">
+                  <i class="pi" [ngClass]="child.icon"></i>
+                </span>
+                <span class="child-label">{{ child.label }}</span>
+                @if (isRouteActive(child.route)) {
+                  <span class="active-dot" aria-hidden="true"></span>
+                }
+              </button>
+            }
+          </div>
         }
-      </button>
-
-      <!-- Children submenu -->
-      @if (item.children && expandedIndex === idx) {
-        <div class="ml-3 pl-3 border-l-2 border-gray-100 dark:border-gray-800 flex flex-col gap-0.5 mb-1">
-          @for (child of item.children; track child.route) {
-            <button
-              (click)="navigateTo(child.route)"
-              class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-150 cursor-pointer
-                     text-gray-500 dark:text-gray-400
-                     hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-800 dark:hover:text-gray-200"
-              [ngClass]="{
-                'bg-gray-200 dark:bg-gray-700 text-fiz-purple! dark:text-fiz-purple-dark! font-semibold': currentRuta === child.route
-              }"
-            >
-              <i class="pi text-sm w-4 text-center shrink-0" [ngClass]="child.icon"></i>
-              <span class="truncate">{{ child.label }}</span>
-              @if (currentRuta === child.route) {
-                <span class="ml-auto w-1.5 h-1.5 rounded-full bg-fiz-purple dark:bg-fiz-purple-dark shrink-0"></span>
-              }
-            </button>
-          }
-        </div>
-      }
-
+      </section>
     }
   </nav>
-
-  <!-- ── Footer / User ─────────────────────────────── -->
-  <!-- <div class="px-3 py-4 border-t border-gray-100 dark:border-gray-800">
-    <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-150 cursor-pointer">
-      <div class="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-950/50 flex items-center justify-center shrink-0">
-        <i class="pi pi-user text-fiz-purple dark:text-fiz-purple-dark text-sm"></i>
-      </div>
-      <div class="flex-1 min-w-0 leading-tight">
-        <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">Mi cuenta</p>
-        <p class="text-xs text-gray-400 dark:text-gray-500 truncate">Administrador</p>
-      </div>
-      <i class="pi pi-ellipsis-v text-xs text-gray-400 shrink-0"></i>
-    </div>
-  </div> -->
-
-</div>
+</aside>

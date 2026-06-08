@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
-import { label } from '@primeuix/themes/aura/metergroup';
 import { MenuItem } from 'primeng/api';
 import { ButtonDirective, ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { AuthService } from '../../../../core/services/auth.service';
 import { Router } from '@angular/router';
-import { fromEvent, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-toolbar',
@@ -20,23 +18,15 @@ export class ToolbarComponent {
   items: MenuItem[] | undefined;
   authService = inject(AuthService);
   private router = inject(Router);
-  isDarkMode$ = this.createDarkModeObservable();
+  isDarkMode = false;
+  private readonly themeStorageKey = 'fiz-theme';
+
   clickToggleSidebar() {
     this.toggleSidebar.emit();
   }
 
-
-   private createDarkModeObservable() {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    return fromEvent<MediaQueryListEvent>(mediaQuery, 'change').pipe(
-      map(event => event.matches),
-      startWith(mediaQuery.matches) // Valor inicial
-    );
-  }
-
-
   ngOnInit() {
+    this.loadThemePreference();
     this.items = [
       {
         label: this.getEmail(),
@@ -49,6 +39,23 @@ export class ToolbarComponent {
         ],
       },
     ];
+  }
+
+  toggleTheme() {
+    this.setTheme(!this.isDarkMode);
+  }
+
+  private loadThemePreference() {
+    const storedTheme = localStorage.getItem(this.themeStorageKey);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    this.setTheme(storedTheme ? storedTheme === 'dark' : prefersDark);
+  }
+
+  private setTheme(isDarkMode: boolean) {
+    this.isDarkMode = isDarkMode;
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    localStorage.setItem(this.themeStorageKey, isDarkMode ? 'dark' : 'light');
   }
 
   getName(){

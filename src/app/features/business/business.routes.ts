@@ -28,7 +28,7 @@ export const BusinessRoutes: Routes = [
       },
       {
         path: '',
-        redirectTo: 'usuarios',
+        redirectTo: 'dashboard',
         pathMatch: 'full',
       },
     ],

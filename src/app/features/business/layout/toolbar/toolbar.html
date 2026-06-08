@@ -1,7 +1,7 @@
-<div class="flex md:flex-row flex-col bg-white dark:bg-gray-900 w-full h-27 md:h-16 border-b border-gray-200 dark:border-gray-700">
+<div class="flex md:flex-row flex-col bg-white dark:bg-fiz-surface w-full h-27 md:h-16 border-b border-gray-200 dark:border-fiz-border">
   <!-- LOGO -->
   <div class="w-auto flex items-center gap-10 justify-between px-5">
-    <img [src]="(isDarkMode$ | async) ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg' " width="150" alt="" />
+    <img [src]="isDarkMode ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg' " width="150" alt="" />
     <!-- <i class="pi pi-arrow-left bg-fiz-primary text-white shadow hover:  p-2 rounded-full"></i> -->
     <div class="">
       <button
@@ -21,7 +21,17 @@
   <hr class="text-fiz-primary opacity-10 md:hidden dark:opacity-20" />
 
   <!-- INFO USERS -->
-  <div class="flex gap-3 justify-end items-center flex-1 px-5 text-black dark:text-white">
+  <div class="flex gap-3 justify-end items-center flex-1 px-5 text-black dark:text-fiz-text">
+    <button
+      pButton
+      type="button"
+      class="w-10 h-10"
+      [rounded]="true"
+      [text]="true"
+      [icon]="isDarkMode ? 'pi pi-sun' : 'pi pi-moon'"
+      [attr.aria-label]="isDarkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      (click)="toggleTheme()"
+    ></button>
     <i class="pi pi-user"></i>
     <p class="font-bold text-lg">{{getName()}}</p>
     <i (click)="menu.toggle($event)" class="pi pi-angle-down cursor-pointer hover:text-fiz-primary dark:hover:text-fiz-primary"></i>

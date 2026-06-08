@@ -1,12 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MenuItem } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
 import { SelectButton, SelectButtonModule } from "primeng/selectbutton";
-import { CategoriesFormComponent } from '../categories/components/categories-form/categories-form';
-import { CategoriesList } from '../categories/components/categories-list/categories-list';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputText } from 'primeng/inputtext';
 import { BlockUIModule } from 'primeng/blockui';
@@ -19,9 +18,9 @@ import { CategoriesModel } from '../../models/categories.mode';
 import { MessageService } from 'primeng/api';
 import { AccountModel } from '../../models/account.model';
 import { BehaviorSubject, catchError, combineLatest, map, Observable, of, switchMap, tap } from 'rxjs';
-import { text } from '@primeuix/themes/aura/inlinemessage';
 import { TransactionList } from "./transaction-list/transaction-list";
-import { Toast } from "primeng/toast";
+import { FizDataPanel, FizPageHeader } from '../../../../shared/components';
+import { emptyPaginated } from '../../../../core/common/response.model';
 
 @Component({
   selector: 'app-transaction',
@@ -40,6 +39,8 @@ import { Toast } from "primeng/toast";
     TableModule,
     TransactionForm,
     TransactionList,
+    FizPageHeader,
+    FizDataPanel,
 ],
   templateUrl: './transaction.html',
   styleUrl: './transaction.css',
@@ -47,6 +48,8 @@ import { Toast } from "primeng/toast";
 export class Transaction implements OnInit {
   businessService = inject(BusinessService);
   messageService = inject(MessageService);
+  breadcrumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/principal/dashboard' };
+  breadcrumbItems: MenuItem[] = [{ label: 'Finanzas' }, { label: 'Transacciones' }];
 
   currentType: string = 'ALL';
   transactions$!: Observable<TransactionModel[]>;
@@ -170,28 +173,24 @@ export class Transaction implements OnInit {
     const sourceTransacionts$ = combineLatest([this.tiggerReload$, this.typeTransaction$]).pipe(
       tap(() => this.isLoading$.next(true)),
       switchMap(([_, type]) =>
-        this.businessService.getTransactionsByUser(type).pipe(
+        this.businessService.getTransactionsByUser({ type: type !== 'ALL' ? type : undefined, limit: 100 }).pipe(
           catchError((error) => {
             this.messageService.add({
               severity: 'error',
               summary: 'Error al cargar transacciones',
               detail: error.error.message || error.message || 'Ocurrió un error al cargar las transacciones',
             });
-            return of({ data: [] as TransactionModel[] }); // Retorna un array vacío en caso de error para evitar que la app se rompa
+            return of({ data: emptyPaginated<TransactionModel>() }); // Paginado vacío para no romper la tabla
           }),
         ),
       ),
-      map((res) => res.data || []),
+      map((res) => res.data?.items ?? []),
       tap(() => this.isLoading$.next(false)),
     );
 
     this.transactions$ = combineLatest([sourceTransacionts$, this.searchTerm$]).pipe(
       map(([transactions, searchTerm]) => {
         let filteredTransactions = transactions;
-        if (searchTerm) {
-          const termLower = searchTerm.toLowerCase();
-          filteredTransactions = filteredTransactions.filter((t) => t.description.toLowerCase().includes(termLower));
-        }
         if (searchTerm) {
           const termLower = searchTerm.toLowerCase();
           filteredTransactions = filteredTransactions.filter((t) => t.description.toLowerCase().includes(termLower));
@@ -215,18 +214,16 @@ export class Transaction implements OnInit {
   }
 
   stateOptions: any[] = [
-    { label: 'Todas', value: 'ALL', icon: 'pi pi-list' },
-    { label: 'Ingresos', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
-    { label: 'Gastos', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
+    { label: '', value: 'ALL', icon: 'pi pi-list' },
+    { label: '', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
+    { label: '', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
     // { label: 'Trasferencias', value: 'TRANSFER', icon: 'pi pi-exchange' },
   ];
 
   getCategories() {
-    this.businessService.getCategories().subscribe({
+    this.businessService.getCategories({ limit: 100 }).subscribe({
       next: (res) => {
-        if (res.data && res.data?.length > 0) {
-          this.categoriesOptiones = res.data;
-        }
+        this.categoriesOptiones = res.data?.items ?? [];
       },
       error: (err) => {
         this.messageService.add({
@@ -239,11 +236,9 @@ export class Transaction implements OnInit {
   }
 
   getAccounts() {
-    this.businessService.getAccountsByUser().subscribe({
+    this.businessService.getAccountsByUser({ limit: 100 }).subscribe({
       next: (res) => {
-        if (res.data && res.data?.length > 0) {
-          this.accountsOptiones = res.data;
-        }
+        this.accountsOptiones = res.data?.items ?? [];
       },
       error: (err) => {
         this.messageService.add({

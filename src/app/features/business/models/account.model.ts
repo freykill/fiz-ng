@@ -1,3 +1,5 @@
+import { PaginationQuery } from '../../../core/common/response.model';
+
 export interface AccountModel {
   idAccount?: number;
   name: string;
@@ -7,4 +9,9 @@ export interface AccountModel {
   createdAt?: string;
   updatedAt?: string;
   idUser?: number;
+}
+
+/** Filtros soportados por `GET /accounts`. */
+export interface AccountQuery extends PaginationQuery {
+  type?: string;
 }

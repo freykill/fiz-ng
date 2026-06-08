@@ -25,7 +25,7 @@ export interface RecentTransaction {
   createdAt: string | null;
   idUser: number;
   idAccount: number;
-  idCategory: number;
+  idCategory: number | null;
   category: {
     idCategory: number;
     name: string;
@@ -33,7 +33,7 @@ export interface RecentTransaction {
     color: string;
     createdAt: string;
     idUser: number;
-  };
+  } | null;
 }
 
 export interface AccountSummary {

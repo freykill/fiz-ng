@@ -66,10 +66,10 @@ export class AuthService {
     return null;
   }
 
-  // Elimina los tokens (cierra sesión)
+  // Revoca el refresh token en el backend (cierra sesión)
   logout(): Observable<any> {
     const refreshToken = this.getRefreshToken();
-    return this.http.post<LoginResponse>(`${this.baseUrl}/auth/refresh`, { refreshToken });
+    return this.http.post(`${this.baseUrl}/auth/logout`, { refreshToken });
   }
 
   clearSession(): void {

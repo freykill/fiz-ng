@@ -3,18 +3,21 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { BusinessService } from '../../../../core/services/business.service';
 import { AccountSummary, CategoryExpense, DashboardSummary, RecentTransaction } from '../../models/dashboard.model';
-import { MessageService } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
 import { BehaviorSubject } from 'rxjs';
 import { Router } from '@angular/router';
+import { FizPageHeader } from '../../../../shared/components';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule],
+  imports: [CommonModule, FizPageHeader],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
 
+  breadcrumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/principal/dashboard' };
+  breadcrumbItems: MenuItem[] = [{ label: 'Finanzas' }, { label: 'Dashboard' }];
 
   businessService = inject(BusinessService);
   messageService = inject(MessageService);

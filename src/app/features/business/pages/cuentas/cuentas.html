@@ -1,62 +1,52 @@
+<div class="flex min-h-full flex-col gap-5">
+  <fiz-page-header
+    title="Cuentas"
+    description="Gestiona tus cuentas bancarias, efectivo y tarjetas."
+    [breadcrumbHome]="breadcrumbHome"
+    [breadcrumbItems]="breadcrumbItems"
+  >
+    <button page-actions icon="pi pi-plus" (click)="newAccount()" pButton>Nueva cuenta</button>
+  </fiz-page-header>
 
-
-
-  <div class="flex flex-col gap-5 h-full">
-    <!-- /Cabecer -->
-    <div class="flex flex-col gap-2">
-      <h1 class="text-2xl font-semibold dark:text-white">Cuentas</h1>
-      <p class="text-gray-600 dark:text-gray-400">Gestiona tus cuentas bancarias, efectivo y tarjetas</p>
+  <fiz-data-panel title="Mis cuentas" description="Consulta, busca y administra tus cuentas.">
+    <div panel-actions class="w-full lg:w-80">
+      <p-iconfield>
+        <p-inputicon class="pi pi-search" />
+        <input pInputText class="w-full" (input)="filter($event)" placeholder="Buscar cuentas" type="text" />
+      </p-iconfield>
     </div>
 
-    <!-- Botonera -->
-    <div class="flex justify-between lg:flex-row flex-col gap-3 ">
+    <div class="relative p-4">
+      @if (isLoading$ | async) {
+        <div
+          class="absolute inset-0 z-40 flex items-center justify-center rounded-xl bg-white/70 dark:bg-fiz-surface/70"
+        >
+          <div
+            class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-lg dark:border-fiz-border dark:bg-fiz-elevated"
+          >
+            <p-progress-spinner
+              strokeWidth="5"
+              fill="transparent"
+              animationDuration="2s"
+              [style]="{ width: '25px', height: '25px' }"
+            />
+            <p class="font-semibold text-gray-700 dark:text-fiz-text">Cargando</p>
+          </div>
+        </div>
+      }
 
-      <div class="lg:w-1/3 w-full">
-
-        <p-iconfield class="">
-          <p-inputicon class="pi pi-search" />
-          <input pInputText class="w-full" (input)="filter($event)" placeholder="Buscar cuentas" type="text">
-        </p-iconfield>
-      </div>
-
-      <button icon="pi pi-plus" (click)="newAccount()"  size="small" pButton>Nueva cuenta</button>
+      <app-cuenta-list (acciones)="accionesCuenta($event)" [accounts]="(cuentas$ | async) ?? []"></app-cuenta-list>
     </div>
+  </fiz-data-panel>
 
-  <div class="relative w-full h-full ">
-
-
-  @if(isLoading$ | async){
-  <div class="absolute bg-white dark:bg-gray-900 h-full w-full flex justify-center items-center z-40 rounded-xl">
-
-
-    <div
-      class="flex border absolute top-1/8 border-gray-200 dark:border-gray-700 rounded-lg p-3 gap-4 items-center bg-white dark:bg-gray-800 bg-opacity-90 shadow-lg">
-      <p class="font-semibold dark:text-white">Cargando</p>
-      <p-progress-spinner strokeWidth="5" fill="transparent" animationDuration="2s"
-        [style]="{ width: '25px', height: '25px' }" />
-
-    </div>
-
-  </div>
-
+  @if (viewDialogForm) {
+    <app-cuenta-form
+      [viewDialogForm]="viewDialogForm"
+      (acciones)="accionesCuenta($event)"
+      (closeModal)="viewDialogForm = false"
+      [cuentaSelected]="cuentaSelected"
+      [currentType]="currentType"
+      [isLoading]="isLoading"
+    ></app-cuenta-form>
   }
-
-     <app-cuenta-list (acciones)="accionesCuenta($event)"
-      [accounts]="(cuentas$ | async) ?? []"></app-cuenta-list>
-
-
-  </div>
-
-
-
-
-  </div>
-
-  @if(viewDialogForm){
-
-
-  <app-cuenta-form [viewDialogForm]="viewDialogForm" (acciones)="accionesCuenta($event)"
-    (closeModal)="viewDialogForm = false" [cuentaSelected]="cuentaSelected"
-    [currentType]="currentType" [isLoading]="isLoading" ></app-cuenta-form>
-
-  }
+</div>

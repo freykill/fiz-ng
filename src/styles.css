@@ -3,6 +3,8 @@
 @import 'tailwindcss';
 @import 'primeicons/primeicons.css';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* ── FIZ Brand Colors ────────────────────────────────── */
   --color-fiz-purple-dark: #a78bfa;
@@ -64,4 +66,17 @@
   height: 42px;
 }
 
-
+@theme {
+  --color-fiz-bg: #080d17;
+  --color-fiz-surface: #0b1220;
+  --color-fiz-card: #111a2c;
+  --color-fiz-elevated: #172033;
+  --color-fiz-border: #263247;
+  --color-fiz-border-subtle: rgba(148, 163, 184, 0.12);
+  --color-fiz-text: #f8fafc;
+  --color-fiz-text-2: #cbd5e1;
+  --color-fiz-text-3: #94a3b8;
+  --color-fiz-table-header: #111a2c;
+  --color-fiz-table-row: #0b1220;
+  --color-fiz-table-row-alt: #101827;
+}

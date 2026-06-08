@@ -1,0 +1,2 @@
+export { FizDataPanel } from './fiz-data-panel/fiz-data-panel';
+export { FizPageHeader } from './fiz-page-header/fiz-page-header';

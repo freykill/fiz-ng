@@ -1,0 +1,20 @@
+<section
+  class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm shadow-gray-100/60 dark:border-fiz-border dark:bg-fiz-surface dark:shadow-none"
+>
+  <div
+    class="flex flex-col gap-4 border-b border-gray-100  p-4 dark:border-fiz-border dark:bg-fiz-surface xl:flex-row xl:items-center xl:justify-between"
+  >
+    <div class="min-w-0">
+      <h2 class="text-sm font-bold text-gray-900 dark:text-fiz-text">{{ title }}</h2>
+      @if (description) {
+        <p class="mt-1 text-xs text-gray-500 dark:text-fiz-text-3">{{ description }}</p>
+      }
+    </div>
+
+    <ng-content select="[panel-actions]"></ng-content>
+  </div>
+
+  <div class="min-h-0 bg-white dark:bg-fiz-surface">
+    <ng-content></ng-content>
+  </div>
+</section>
