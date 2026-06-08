@@ -14,7 +14,6 @@ import { Router } from '@angular/router';
 import { ResponseError } from '../../models/auth.model';
 import { BlockUIModule } from 'primeng/blockui';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { fromEvent, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-login-component',
@@ -39,11 +38,13 @@ export class LoginComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
   private router = inject(Router);
-  isDarkMode$ = this.createDarkModeObservable();
   loginForm: FormGroup = new FormGroup({});
   isLoading = false;
+  isDarkMode = false;
+  private readonly themeStorageKey = 'fiz-theme';
 
   ngOnInit() {
+    this.loadThemePreference();
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]],
@@ -54,13 +55,21 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.isLoading = false;
   }
 
-    private createDarkModeObservable() {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  toggleTheme() {
+    this.setTheme(!this.isDarkMode);
+  }
 
-    return fromEvent<MediaQueryListEvent>(mediaQuery, 'change').pipe(
-      map(event => event.matches),
-      startWith(mediaQuery.matches) // Valor inicial
-    );
+  private loadThemePreference() {
+    const storedTheme = localStorage.getItem(this.themeStorageKey);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    this.setTheme(storedTheme ? storedTheme === 'dark' : prefersDark);
+  }
+
+  private setTheme(isDarkMode: boolean) {
+    this.isDarkMode = isDarkMode;
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    localStorage.setItem(this.themeStorageKey, isDarkMode ? 'dark' : 'light');
   }
 
   getErrorMessage(field: string): string {
