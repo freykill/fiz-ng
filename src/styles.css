@@ -6,22 +6,28 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* ── FIZ Brand Colors ────────────────────────────────── */
-  --color-fiz-purple-dark: #a78bfa;
-  --color-fiz-purple:      #7B5BFF;
-  --color-fiz-indigo: #6869FF;
-  --color-fiz-blue:   #1966EA;
-  --color-fiz-teal:   #0BD29B;
-  --color-fiz-green:  #0FDB9E;
-  --color-fiz-primary: #a78bfa
+  /* ── FIZ Brand Colors (cyan → teal → indigo) ─────────── */
+  --color-fiz-cyan:        #22D3EE;
+  --color-fiz-teal:        #14B8A6;
+  --color-fiz-teal-dark:   #0D9488;
+  --color-fiz-green:       #10D9A0;
+  --color-fiz-indigo:      #6366F1;
+  --color-fiz-indigo-dark: #4F46E5;
+  --color-fiz-blue:        #3B82F6;
+  --color-fiz-navy:        #0F172A;
+  --color-fiz-primary:     #14B8A6;
+  --color-fiz-primary-soft:#2DD4BF;
+  /* Aliases retro-compatibles (mapeados a la marca nueva) */
+  --color-fiz-purple:      #14B8A6;
+  --color-fiz-purple-dark: #2DD4BF;
 
   /* ── Brand Gradients ─────────────────────────────────── */
-  --color-fiz-gradient-full:    linear-gradient(135deg, #7B5BFF 0%, #6869FF 25%, #1966EA 50%, #0BD29B 75%, #0FDB9E 100%);
-  --color-fiz-gradient-hero:    linear-gradient(135deg, #7B5BFF, #1966EA, #0FDB9E);
-  --color-fiz-gradient-purple:  linear-gradient(135deg, #7B5BFF, #6869FF);
-  --color-fiz-gradient-ocean:   linear-gradient(135deg, #1966EA, #0BD29B);
-  --color-fiz-gradient-emerald: linear-gradient(135deg, #0BD29B, #0FDB9E);
-  --color-fiz-gradient-diagonal:linear-gradient(135deg, #7B5BFF, #0FDB9E);
+  --color-fiz-gradient-full:    linear-gradient(135deg, #22D3EE 0%, #2DD4BF 30%, #14B8A6 60%, #6366F1 100%);
+  --color-fiz-gradient-hero:    linear-gradient(135deg, #22D3EE, #14B8A6, #6366F1);
+  --color-fiz-gradient-purple:  linear-gradient(135deg, #6366F1, #4F46E5);
+  --color-fiz-gradient-ocean:   linear-gradient(135deg, #22D3EE, #14B8A6);
+  --color-fiz-gradient-emerald: linear-gradient(135deg, #2DD4BF, #10D9A0);
+  --color-fiz-gradient-diagonal:linear-gradient(135deg, #22D3EE, #6366F1);
 
   /* ── Neutral Surfaces (Dark — tema principal FIZ) ────── */
   --color-fiz-bg:         #0A0E17;
@@ -42,10 +48,10 @@
   --color-fiz-text-3:  #4A5568;
 
   /* ── Semantic ─────────────────────────────────────────── */
-  --color-fiz-success: #0FDB9E;
-  --color-fiz-info:    #1966EA;
-  --color-fiz-warning: #FFB020;
-  --color-fiz-error:   #FF4D6A;
+  --color-fiz-success: #10D9A0;
+  --color-fiz-info:    #22D3EE;
+  --color-fiz-warning: #FBBF24;
+  --color-fiz-error:   #FB7185;
 
   /* ── Table tokens (admin UI) ─────────────────────────── */
   --color-fiz-table-header:     #151B2B;
@@ -64,6 +70,38 @@
 .color-custom .p-colorpicker-preview {
   width: 42px;
   height: 42px;
+}
+
+/* ── FIZ brand helpers ─────────────────────────────────── */
+.fiz-gradient-bg {
+  background-image: linear-gradient(135deg, #22d3ee 0%, #14b8a6 55%, #6366f1 100%);
+}
+
+.fiz-text-gradient {
+  background-image: linear-gradient(135deg, #22d3ee 0%, #14b8a6 50%, #6366f1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* CTA con gradiente de marca (sobre botones PrimeNG) */
+.fiz-btn-brand {
+  background-image: linear-gradient(135deg, #14b8a6 0%, #0d9488 50%, #6366f1 130%) !important;
+  border: 0 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 8px 20px -8px rgba(20, 184, 166, 0.55) !important;
+  transition:
+    filter 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease !important;
+}
+.fiz-btn-brand:hover:not(:disabled) {
+  filter: brightness(1.06) !important;
+  box-shadow: 0 12px 26px -8px rgba(20, 184, 166, 0.65) !important;
+}
+.fiz-btn-brand:active:not(:disabled) {
+  transform: translateY(1px) !important;
 }
 
 @theme {

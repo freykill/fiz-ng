@@ -17,8 +17,12 @@ export class CuentaList {
   confirmationService = inject(ConfirmationService);
   messageService = inject(MessageService);
   @Input() accounts: AccountModel[] = [];
+  @Input() isLoading: boolean = false;
   @Output() acciones = new EventEmitter<{ key: string; value: any }>();
   selectedAccount!: AccountModel;
+
+  /** Tarjetas fantasma para el esqueleto de carga. */
+  skeletons = Array.from({ length: 4 });
 
   text: any;
 

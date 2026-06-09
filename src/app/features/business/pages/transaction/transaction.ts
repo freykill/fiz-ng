@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, inject, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
@@ -13,20 +13,35 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputText } from 'primeng/inputtext';
 import { BlockUIModule } from 'primeng/blockui';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TransactionForm } from "./transaction-form/transaction-form";
-import { TransactionModel } from '../../models/transactions.model';
+import { TransactionModel, TransactionQuery } from '../../models/transactions.model';
 import { BusinessService } from '../../../../core/services/business.service';
 import { CategoriesModel } from '../../models/categories.mode';
 import { MessageService } from 'primeng/api';
 import { AccountModel } from '../../models/account.model';
-import { BehaviorSubject, catchError, combineLatest, map, Observable, of, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, map, Observable, of, switchMap, take, tap } from 'rxjs';
 import { ExportService } from '../../../../core/services/export.service';
 import { TransactionList } from "./transaction-list/transaction-list";
 import { FizDataPanel, FizPageHeader } from '../../../../shared/components';
 import { emptyPaginated } from '../../../../core/common/response.model';
 import { TransactionEventsService } from '../../../../core/services/transaction-events.service';
 import { ActivatedRoute } from '@angular/router';
+
+/** Estado completo de la consulta de transacciones (filtros + orden + paginación). */
+interface TxState {
+  reload: number;
+  type: string;
+  idAccount: number | null;
+  idCategory: number | 'null' | null;
+  startDate: Date | null;
+  endDate: Date | null;
+  search: string;
+  page: number;
+  rows: number;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
 
 @Component({
   selector: 'app-transaction',
@@ -63,21 +78,24 @@ export class Transaction implements OnInit {
   breadcrumbHome: MenuItem = { icon: 'pi pi-home', routerLink: '/principal/dashboard' };
   breadcrumbItems: MenuItem[] = [{ label: 'Finanzas' }, { label: 'Transacciones' }];
 
+  @ViewChild('searchInput') searchInputRef?: ElementRef<HTMLInputElement>;
+
   currentType: string = 'ALL';
   transactions$!: Observable<TransactionModel[]>;
-  typeTransaction$: BehaviorSubject<string> = new BehaviorSubject<string>(this.currentType);
-  searchTerm$: BehaviorSubject<string> = new BehaviorSubject<string>('');
-  tiggerReload$ = new BehaviorSubject<void>(undefined);
-  isLoading$ = new BehaviorSubject<boolean>(false);
+  isLoading$ = new BehaviorSubject<boolean>(true);
 
-  // Filtros avanzados (server-side: el backend ya los soporta en TransactionQuery).
+  // Estado único que alimenta los streams (server-side: el backend soporta filtros, orden y paginación).
+  private state$ = new BehaviorSubject<TxState>(this.initialState());
+
+  // Paginación controlada de la tabla.
+  rows = 10;
+  first = 0;
+  totalRecords = 0;
+
+  // Campos enlazados a los controles (ngModel) — se reflejan en el estado vía los handlers.
   filterAccount: number | null = null;
   filterCategory: number | 'null' | null = null;
   filterDateRange: Date[] | null = null;
-  filterAccount$ = new BehaviorSubject<number | null>(null);
-  filterCategory$ = new BehaviorSubject<number | 'null' | null>(null);
-  filterStartDate$ = new BehaviorSubject<Date | null>(null);
-  filterEndDate$ = new BehaviorSubject<Date | null>(null);
 
   viewDialogForm: boolean = false;
   products: any[] = [];
@@ -87,6 +105,36 @@ export class Transaction implements OnInit {
   categoriesOptiones: CategoriesModel[] = [];
   accountsOptiones: AccountModel[] = [];
   categoryFilterOptions: { idCategory: number | string; name: string; color: string }[] = [];
+
+  private initialState(): TxState {
+    return {
+      reload: 0,
+      type: 'ALL',
+      idAccount: null,
+      idCategory: null,
+      startDate: null,
+      endDate: null,
+      search: '',
+      page: 1,
+      rows: 10,
+      sortBy: undefined,
+      sortOrder: undefined,
+    };
+  }
+
+  /** Aplica un cambio parcial al estado; por defecto vuelve a la primera página. */
+  private patch(partial: Partial<TxState>, opts: { resetPage?: boolean } = {}): void {
+    const next: TxState = { ...this.state$.value, ...partial };
+    if (opts.resetPage) {
+      next.page = 1;
+      this.first = 0;
+    }
+    this.state$.next(next);
+  }
+
+  private reloadTransactions(): void {
+    this.patch({ reload: this.state$.value.reload + 1 }, { resetPage: true });
+  }
 
   accionesTransaction($event: { key: string; value: TransactionModel }) {
     if ($event.key === 'save') {
@@ -110,7 +158,7 @@ export class Transaction implements OnInit {
         this.isLoading = false;
 
         this.viewDialogForm = false;
-        this.tiggerReload$.next();
+        this.reloadTransactions();
       },
       error: (err) => {
         this.isLoading = false;
@@ -135,7 +183,7 @@ export class Transaction implements OnInit {
         this.isLoading = false;
 
         this.viewDialogForm = false;
-        this.tiggerReload$.next();
+        this.reloadTransactions();
       },
       error: (err) => {
         this.isLoading = false;
@@ -162,7 +210,7 @@ export class Transaction implements OnInit {
 
         this.viewDialogForm = false;
         this.isLoading$.next(false);
-        this.tiggerReload$.next();
+        this.reloadTransactions();
       },
       error: (err) => {
         this.isLoading = false;
@@ -181,7 +229,7 @@ export class Transaction implements OnInit {
     const typeParam = this.route.snapshot.queryParamMap.get('type');
     if (typeParam === 'INCOME' || typeParam === 'EXPENSE') {
       this.currentType = typeParam;
-      this.typeTransaction$.next(typeParam);
+      this.patch({ type: typeParam }, { resetPage: true });
     }
 
     this.getCategories();
@@ -191,7 +239,7 @@ export class Transaction implements OnInit {
     // Recarga el listado cuando se registra un movimiento desde el registro rápido.
     this.transactionEvents.created$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.tiggerReload$.next());
+      .subscribe(() => this.reloadTransactions());
   }
 
   accionesTransactionList($event: { key: string; value: TransactionModel }) {
@@ -205,102 +253,111 @@ export class Transaction implements OnInit {
     }
   }
 
+  /** Construye el query del backend a partir del estado (con overrides opcionales). */
+  private buildQuery(s: TxState, overrides: Partial<TransactionQuery> = {}): TransactionQuery {
+    return {
+      type: s.type !== 'ALL' ? s.type : undefined,
+      idAccount: s.idAccount ?? undefined,
+      idCategory: s.idCategory ?? undefined,
+      startDate: s.startDate ? this.fmtDate(s.startDate) : undefined,
+      endDate: s.endDate ? this.fmtDate(s.endDate) : undefined,
+      search: s.search.trim() || undefined,
+      sortBy: s.sortBy,
+      sortOrder: s.sortOrder,
+      page: s.page,
+      limit: s.rows,
+      ...overrides,
+    };
+  }
+
   loadData() {
-    const sourceTransacionts$ = combineLatest([
-      this.tiggerReload$,
-      this.typeTransaction$,
-      this.filterAccount$,
-      this.filterCategory$,
-      this.filterStartDate$,
-      this.filterEndDate$,
-    ]).pipe(
+    // Listado paginado/ordenado/buscado en el servidor.
+    this.transactions$ = this.state$.pipe(
+      debounceTime(200),
+      map((s) => {
+        const query = this.buildQuery(s);
+        return { key: JSON.stringify([s.reload, query]), query };
+      }),
+      distinctUntilChanged((a, b) => a.key === b.key),
       tap(() => this.isLoading$.next(true)),
-      switchMap(([_, type, idAccount, idCategory, startDate, endDate]) =>
-        this.businessService
-          .getTransactionsByUser({
-            type: type !== 'ALL' ? type : undefined,
-            idAccount: idAccount ?? undefined,
-            idCategory: idCategory ?? undefined,
-            startDate: startDate ? this.fmtDate(startDate) : undefined,
-            endDate: endDate ? this.fmtDate(endDate) : undefined,
-            limit: 100,
-          })
-          .pipe(
-            catchError((error) => {
-              this.messageService.add({
-                severity: 'error',
-                summary: 'Error al cargar transacciones',
-                detail: error.error.message || error.message || 'Ocurrió un error al cargar las transacciones',
-              });
-              return of({ data: emptyPaginated<TransactionModel>() }); // Paginado vacío para no romper la tabla
-            }),
-          ),
+      switchMap(({ query }) =>
+        this.businessService.getTransactionsByUser(query).pipe(
+          catchError((error) => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error al cargar transacciones',
+              detail: error.error?.message || error.message || 'Ocurrió un error al cargar las transacciones',
+            });
+            return of({ data: emptyPaginated<TransactionModel>() }); // Paginado vacío para no romper la tabla
+          }),
+        ),
       ),
+      tap((res) => (this.totalRecords = res.data?.pagination?.total ?? 0)),
       map((res) => res.data?.items ?? []),
       tap(() => this.isLoading$.next(false)),
     );
+  }
 
-    this.transactions$ = combineLatest([sourceTransacionts$, this.searchTerm$]).pipe(
-      map(([transactions, searchTerm]) => {
-        let filteredTransactions = transactions;
-        if (searchTerm) {
-          const termLower = searchTerm.toLowerCase();
-          filteredTransactions = filteredTransactions.filter((t) => t.description.toLowerCase().includes(termLower));
-        }
-        return filteredTransactions;
-      }),
-    );
+  /** Paginación / ordenamiento disparados por la tabla (modo lazy). */
+  onLazyLoad(event: TableLazyLoadEvent): void {
+    const rows = event.rows ?? this.state$.value.rows;
+    const first = event.first ?? 0;
+    const page = Math.floor(first / rows) + 1;
+    const sortField = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
+    const sortBy = sortField || undefined;
+    const sortOrder = sortField ? (event.sortOrder === 1 ? 'ASC' : 'DESC') : undefined;
+    this.first = first;
+    this.rows = rows;
+    this.patch({ page, rows, sortBy, sortOrder });
   }
 
   changeType() {
-    this.typeTransaction$.next(this.currentType);
+    this.patch({ type: this.currentType }, { resetPage: true });
   }
 
   filter($event: Event) {
-    this.searchTerm$.next(($event.target as HTMLInputElement).value);
+    this.patch({ search: ($event.target as HTMLInputElement).value }, { resetPage: true });
   }
 
   // ---------- Filtros avanzados ----------
 
   onAccountChange() {
-    this.filterAccount$.next(this.filterAccount);
+    this.patch({ idAccount: this.filterAccount }, { resetPage: true });
   }
 
   onCategoryChange() {
-    this.filterCategory$.next(this.filterCategory);
+    this.patch({ idCategory: this.filterCategory }, { resetPage: true });
   }
 
   onDateRangeChange() {
     const start = this.filterDateRange?.[0] ?? null;
     const end = this.filterDateRange?.[1] ?? null;
-    this.filterStartDate$.next(start);
-    this.filterEndDate$.next(end);
+    this.patch({ startDate: start, endDate: end }, { resetPage: true });
   }
 
   clearFilters() {
     this.filterAccount = null;
     this.filterCategory = null;
     this.filterDateRange = null;
-    this.filterAccount$.next(null);
-    this.filterCategory$.next(null);
-    this.filterStartDate$.next(null);
-    this.filterEndDate$.next(null);
+    this.patch(
+      { idAccount: null, idCategory: null, startDate: null, endDate: null },
+      { resetPage: true },
+    );
   }
 
   clearAccount() {
     this.filterAccount = null;
-    this.filterAccount$.next(null);
+    this.patch({ idAccount: null }, { resetPage: true });
   }
 
   clearCategory() {
     this.filterCategory = null;
-    this.filterCategory$.next(null);
+    this.patch({ idCategory: null }, { resetPage: true });
   }
 
   clearDateRange() {
     this.filterDateRange = null;
-    this.filterStartDate$.next(null);
-    this.filterEndDate$.next(null);
+    this.patch({ startDate: null, endDate: null }, { resetPage: true });
   }
 
   get hasActiveFilters(): boolean {
@@ -330,44 +387,81 @@ export class Transaction implements OnInit {
     return `${year}-${month}-${day}`;
   }
 
+  // ---------- Atajos de teclado ----------
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (this.viewDialogForm) return; // No interferir con el formulario abierto.
+    const target = event.target as HTMLElement | null;
+    const tag = target?.tagName?.toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || target?.isContentEditable === true;
+
+    if (event.key === '/' && !typing) {
+      event.preventDefault();
+      this.searchInputRef?.nativeElement.focus();
+    } else if ((event.key === 'n' || event.key === 'N') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      this.newTransaction();
+    } else if (event.key === 'Escape' && !typing && this.hasActiveFilters) {
+      this.clearFilters();
+    }
+  }
+
   // ---------- Exportar ----------
 
   exportCsv() {
-    this.transactions$.pipe(take(1)).subscribe((transactions) => {
-      if (!transactions.length) {
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Nada que exportar',
-          detail: 'No hay transacciones que coincidan con los filtros actuales.',
-        });
-        return;
-      }
-
-      const typeLabel = (type: string) =>
-        type === 'INCOME' ? 'Ingreso' : type === 'EXPENSE' ? 'Gasto' : type;
-
-      const accountName = (id: number) => this.accountsOptiones.find((a) => a.idAccount === id)?.name ?? '';
-      const categoryName = (id: number | null) =>
-        id == null ? 'Sin categoría' : (this.categoriesOptiones.find((c) => c.idCategory === id)?.name ?? '');
-
-      const headers = ['Fecha', 'Descripción', 'Tipo', 'Categoría', 'Cuenta', 'Monto'];
-      const rows = transactions.map((t) => [
-        new Date(t.transactionDate).toLocaleDateString('es'),
-        t.description,
-        typeLabel(t.type),
-        categoryName(t.idCategory),
-        accountName(t.idAccount),
-        (t.type === 'EXPENSE' ? -t.amount : t.amount).toFixed(2),
-      ]);
-
-      this.exportService.downloadCsv(`transacciones_${this.fmtDate(new Date())}`, headers, rows);
-
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Exportación lista',
-        detail: `Se exportaron ${transactions.length} transacciones.`,
-      });
+    // Exporta el conjunto filtrado completo (no solo la página actual), hasta el máximo del backend.
+    const query = this.buildQuery(this.state$.value, {
+      page: 1,
+      limit: 100,
+      sortBy: undefined,
+      sortOrder: undefined,
     });
+
+    this.businessService
+      .getTransactionsByUser(query)
+      .pipe(take(1))
+      .subscribe((res) => {
+        const transactions = res.data?.items ?? [];
+        const total = res.data?.pagination?.total ?? transactions.length;
+
+        if (!transactions.length) {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Nada que exportar',
+            detail: 'No hay transacciones que coincidan con los filtros actuales.',
+          });
+          return;
+        }
+
+        const typeLabel = (type: string) =>
+          type === 'INCOME' ? 'Ingreso' : type === 'EXPENSE' ? 'Gasto' : type;
+
+        const accountName = (id: number) => this.accountsOptiones.find((a) => a.idAccount === id)?.name ?? '';
+        const categoryName = (id: number | null) =>
+          id == null ? 'Sin categoría' : (this.categoriesOptiones.find((c) => c.idCategory === id)?.name ?? '');
+
+        const headers = ['Fecha', 'Descripción', 'Tipo', 'Categoría', 'Cuenta', 'Monto'];
+        const rows = transactions.map((t) => [
+          new Date(t.transactionDate).toLocaleDateString('es'),
+          t.description,
+          typeLabel(t.type),
+          categoryName(t.idCategory),
+          accountName(t.idAccount),
+          (t.type === 'EXPENSE' ? -t.amount : t.amount).toFixed(2),
+        ]);
+
+        this.exportService.downloadCsv(`transacciones_${this.fmtDate(new Date())}`, headers, rows);
+
+        const truncated = total > transactions.length;
+        this.messageService.add({
+          severity: truncated ? 'warn' : 'success',
+          summary: truncated ? 'Exportación parcial' : 'Exportación lista',
+          detail: truncated
+            ? `Se exportaron las primeras ${transactions.length} de ${total} transacciones.`
+            : `Se exportaron ${transactions.length} transacciones.`,
+        });
+      });
   }
 
   newTransaction() {

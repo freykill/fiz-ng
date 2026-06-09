@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { MenuItem, MessageService } from 'primeng/api';
 import { FizDataPanel, FizPageHeader } from '../../../../shared/components';
 import { UserService } from '../../../../core/services/user.service';
@@ -13,7 +12,6 @@ import { PerfilForm } from './perfil-form/perfil-form';
   imports: [
     CommonModule,
     ButtonDirective,
-    ProgressSpinnerModule,
     FizPageHeader,
     FizDataPanel,
     PerfilForm,

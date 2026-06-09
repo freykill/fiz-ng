@@ -9,33 +9,30 @@
   <fiz-data-panel title="Datos personales" description="Tu nombre y correo electronico.">
     <button panel-actions icon="pi pi-pencil" (click)="openEdit()" pButton [disabled]="!user()">Editar</button>
 
-    <div class="relative p-4">
+    <div class="p-4">
       @if (isLoading()) {
-        <div class="absolute inset-0 z-40 flex items-center justify-center rounded-xl bg-white/70 dark:bg-fiz-surface/70">
-          <div
-            class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-lg dark:border-fiz-border dark:bg-fiz-elevated"
-          >
-            <p-progress-spinner
-              strokeWidth="5"
-              fill="transparent"
-              animationDuration="2s"
-              [style]="{ width: '25px', height: '25px' }"
-            />
-            <p class="font-semibold text-gray-700 dark:text-fiz-text">Cargando</p>
+        <div class="grid max-w-2xl grid-cols-1 gap-5 md:grid-cols-2 animate-pulse">
+          <div class="flex flex-col gap-1">
+            <div class="h-4 w-16 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+            <div class="h-5 w-40 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="h-4 w-28 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+            <div class="h-5 w-52 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+          </div>
+        </div>
+      } @else {
+        <div class="grid max-w-2xl grid-cols-1 gap-5 md:grid-cols-2">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-400 dark:text-fiz-text-3">Nombre</span>
+            <span class="font-medium text-gray-800 dark:text-fiz-text">{{ user()?.name || '—' }}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-gray-400 dark:text-fiz-text-3">Correo electronico</span>
+            <span class="font-medium text-gray-800 dark:text-fiz-text">{{ user()?.email || '—' }}</span>
           </div>
         </div>
       }
-
-      <div class="grid max-w-2xl grid-cols-1 gap-5 md:grid-cols-2">
-        <div class="flex flex-col gap-1">
-          <span class="text-xs text-gray-400 dark:text-fiz-text-3">Nombre</span>
-          <span class="font-medium text-gray-800 dark:text-fiz-text">{{ user()?.name || '—' }}</span>
-        </div>
-        <div class="flex flex-col gap-1">
-          <span class="text-xs text-gray-400 dark:text-fiz-text-3">Correo electronico</span>
-          <span class="font-medium text-gray-800 dark:text-fiz-text">{{ user()?.email || '—' }}</span>
-        </div>
-      </div>
     </div>
   </fiz-data-panel>
 </div>

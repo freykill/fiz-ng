@@ -53,7 +53,7 @@ export class CategoriesComponent implements OnInit {
   viewDialogForm = false;
 
   categorieSelected: CategoriesModel | null = null;
-  isLoading$ = new BehaviorSubject<boolean>(false);
+  isLoading$ = new BehaviorSubject<boolean>(true);
   isLoading: boolean = false;
 
   stateOptions: any[] = [

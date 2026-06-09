@@ -1,1 +1,63 @@
+/* Etiqueta de columna: oculta en escritorio, visible al apilar en móvil. */
+.fiz-col-title {
+  display: none;
+}
 
+/* En móvil la tabla se reflowa a tarjetas apiladas (una por transacción). */
+@media (max-width: 767px) {
+  :host ::ng-deep table.fiz-tx-table {
+    min-width: 0 !important;
+  }
+
+  :host ::ng-deep table.fiz-tx-table thead {
+    display: none;
+  }
+
+  :host ::ng-deep table.fiz-tx-table tr {
+    display: block;
+    margin-bottom: 0.75rem;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 0.875rem;
+    overflow: hidden;
+    padding: 0.25rem 0.875rem;
+  }
+
+  :host ::ng-deep table.fiz-tx-table td {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100% !important;
+    text-align: right;
+    border: 0 !important;
+    border-bottom: 1px solid rgb(243 244 246) !important;
+    padding: 0.65rem 0 !important;
+  }
+
+  :host ::ng-deep table.fiz-tx-table tr td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  :host ::ng-deep table.fiz-tx-table .fiz-col-title {
+    display: inline-block;
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: rgb(107 114 128);
+  }
+
+  /* Modo oscuro: bordes de la tarjeta acordes a los tokens FIZ. */
+  :host-context(.dark) ::ng-deep table.fiz-tx-table tr {
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  :host-context(.dark) ::ng-deep table.fiz-tx-table td {
+    border-bottom-color: rgb(255 255 255 / 0.06) !important;
+  }
+
+  :host-context(.dark) ::ng-deep table.fiz-tx-table .fiz-col-title {
+    color: rgb(148 163 184);
+  }
+}

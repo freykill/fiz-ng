@@ -8,53 +8,42 @@
     <button page-actions icon="pi pi-plus" (click)="newCategoria()" pButton>Nueva categoria</button>
   </fiz-page-header>
 
-  <fiz-data-panel title="Listado" description="Consulta, filtra y administra tus categorias.">
-    <div panel-actions class="flex flex-col gap-3 lg:flex-row lg:items-center">
-      <p-selectbutton
-        [options]="stateOptions"
-        size="small"
-        (onChange)="changeType()"
-        [(ngModel)]="currentType"
-        optionLabel="label"
-        optionValue="value"
-      >
-        <ng-template #item let-item>
-          <i [class]="item.icon"></i>
-          <span>{{ item.label }}</span>
-        </ng-template>
-      </p-selectbutton>
+  <!-- Toolbar de filtros (separada de la lista) -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm shadow-gray-100/60 dark:border-fiz-border dark:bg-fiz-surface dark:shadow-none lg:flex-row lg:items-center"
+  >
+    <p-selectbutton
+      [options]="stateOptions"
+      size="small"
+      (onChange)="changeType()"
+      [(ngModel)]="currentType"
+      optionLabel="label"
+      optionValue="value"
+    >
+      <ng-template #item let-item>
+        <i [class]="item.icon"></i>
+        <span>{{ item.label }}</span>
+      </ng-template>
+    </p-selectbutton>
 
-      <div class="w-full lg:w-80">
-        <p-iconfield>
-          <p-inputicon class="pi pi-search" />
-          <input pInputText class="w-full" (input)="filter($event)" placeholder="Buscar categorias" type="text" />
-        </p-iconfield>
-      </div>
+    <span class="hidden h-6 w-px bg-gray-200 dark:bg-fiz-border lg:block"></span>
+
+    <div class="w-full lg:w-72">
+      <p-iconfield>
+        <p-inputicon class="pi pi-search" />
+        <input pInputText pSize="small" class="w-full" (input)="filter($event)" placeholder="Buscar categorias" type="text" />
+      </p-iconfield>
     </div>
+  </div>
 
-    <div class="relative p-4">
-      @if (isLoading$ | async) {
-        <div
-          class="absolute inset-0 z-40 flex items-center justify-center rounded-xl bg-white/70 dark:bg-fiz-surface/70"
-        >
-          <div
-            class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-lg dark:border-fiz-border dark:bg-fiz-elevated"
-          >
-            <p-progress-spinner
-              strokeWidth="5"
-              fill="transparent"
-              animationDuration="2s"
-              [style]="{ width: '25px', height: '25px' }"
-            />
-            <p class="font-semibold text-gray-700 dark:text-fiz-text">Cargando</p>
-          </div>
-        </div>
-      }
-
+  <!-- Card de la lista -->
+  <fiz-data-panel title="Listado" description="Consulta y administra tus categorias.">
+    <div class="p-4">
       <app-categories-list
         (acciones)="accionesCategoriesList($event)"
         [visibleCount]="visibleCount"
         [categories]="(categories$ | async) ?? []"
+        [isLoading]="(isLoading$ | async) ?? false"
       ></app-categories-list>
     </div>
   </fiz-data-panel>

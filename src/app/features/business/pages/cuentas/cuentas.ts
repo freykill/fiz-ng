@@ -57,7 +57,7 @@ export class CuentasComponent implements OnInit {
 
   private refreshTrigger$ = new BehaviorSubject<void>(undefined);
   private cuentasSource$!: Observable<AccountModel[]>;
-  isLoading$ = new BehaviorSubject<boolean>(false);
+  isLoading$ = new BehaviorSubject<boolean>(true);
 
   accionesCuenta($event: { key: string; value: AccountModel }) {
     if ($event.key === 'save') {

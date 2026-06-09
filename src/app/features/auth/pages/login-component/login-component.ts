@@ -7,13 +7,14 @@ import { CommonModule } from '@angular/common';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { AuthService } from '../../../../core/services/auth.service';
-import { email } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { ResponseError } from '../../models/auth.model';
 import { BlockUIModule } from 'primeng/blockui';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
 
 @Component({
   selector: 'app-login-component',
@@ -28,6 +29,8 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
     PasswordModule,
     BlockUIModule,
     ProgressSpinnerModule,
+    IconFieldModule,
+    InputIconModule,
   ],
   templateUrl: './login-component.html',
   styleUrls: ['./login-component.css'],

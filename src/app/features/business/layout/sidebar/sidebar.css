@@ -92,8 +92,8 @@
 }
 
 .nav-parent.is-active {
-  color: var(--color-fiz-purple);
-  background: #f3f0ff;
+  color: var(--color-fiz-teal-dark);
+  background: #e7faf5;
 }
 
 .nav-icon,
@@ -152,8 +152,8 @@
 }
 
 .nav-child.is-active {
-  color: var(--color-fiz-purple);
-  background: #f9f7ff;
+  color: var(--color-fiz-teal-dark);
+  background: #effbf8;
   font-weight: 650;
 }
 
@@ -171,7 +171,7 @@
   width: 0.35rem;
   height: 0.35rem;
   flex: 0 0 auto;
-  background: var(--color-fiz-purple);
+  background: var(--color-fiz-teal);
   border-radius: 999px;
 }
 
@@ -208,7 +208,7 @@
 :host-context(.dark) .nav-parent.is-active,
 :host-context(.dark) .nav-child.is-active {
   color: var(--color-fiz-purple-dark);
-  background: rgba(167, 139, 250, 0.12);
+  background: rgba(45, 212, 191, 0.14);
 }
 
 :host-context(.dark) .nav-children {

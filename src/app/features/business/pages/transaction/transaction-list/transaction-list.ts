@@ -1,5 +1,5 @@
-import { Component, EventEmitter, inject, Input, input, Output } from '@angular/core';
-import { TableModule } from 'primeng/table';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TransactionModel } from '../../../models/transactions.model';
 import { CategoriesModel } from '../../../models/categories.mode';
 import { AccountModel } from '../../../models/account.model';
@@ -19,7 +19,11 @@ export class TransactionList {
   @Input() isLoading: boolean = false;
   @Input() categoriesOptiones: CategoriesModel[] = [];
   @Input() accountsOptiones: AccountModel[] = [];
+  @Input() totalRecords = 0;
+  @Input() rows = 10;
+  @Input() first = 0;
   @Output() acciones = new EventEmitter<{ key: string; value: TransactionModel }>();
+  @Output() lazyLoad = new EventEmitter<TableLazyLoadEvent>();
   confirmationService = inject(ConfirmationService);
 
   getAccountsName(id: number): string {

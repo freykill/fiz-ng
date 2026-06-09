@@ -1,22 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7B5BFF"/>
-      <stop offset="100%" stop-color="#6869FF"/>
+    <linearGradient id="fizTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
     </linearGradient>
-    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1966EA"/>
-      <stop offset="100%" stop-color="#0BD29B"/>
+    <linearGradient id="fizMid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10D9A0"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
     </linearGradient>
-    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0BD29B"/>
-      <stop offset="100%" stop-color="#0FDB9E"/>
+    <linearGradient id="fizBot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
     </linearGradient>
   </defs>
-  <!-- Top parallelogram - purple -->
-  <polygon points="175,60 430,60 355,155 100,155" fill="url(#g1)"/>
-  <!-- Middle parallelogram - blue to teal -->
-  <polygon points="135,180 390,180 315,275 60,275" fill="url(#g2)"/>
-  <!-- Bottom parallelogram - green -->
-  <polygon points="95,300 350,300 275,395 20,395" fill="url(#g3)"/>
+  <polygon points="175,60 430,60 355,155 100,155" fill="url(#fizTop)"/>
+  <polygon points="135,180 390,180 315,275 60,275" fill="url(#fizMid)"/>
+  <polygon points="95,300 350,300 275,395 20,395" fill="url(#fizBot)"/>
 </svg>

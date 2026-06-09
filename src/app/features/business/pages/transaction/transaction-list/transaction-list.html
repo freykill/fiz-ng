@@ -1,21 +1,35 @@
 <p-table
   [value]="transactions || []"
   [tableStyle]="{ 'min-width': '50rem' }"
-  tableStyleClass="bg-white dark:bg-fiz-surface"
+  tableStyleClass="bg-white dark:bg-fiz-surface fiz-tx-table"
   styleClass="bg-white! dark:bg-fiz-surface!"
   paginatorStyleClass="border-t! border-gray-100! text-gray-500! dark:border-fiz-border! dark:bg-fiz-surface! dark:text-fiz-text-3!"
+  [lazy]="true"
+  (onLazyLoad)="lazyLoad.emit($event)"
   [loading]="isLoading"
   [paginator]="true"
-  [rows]="10"
+  [rows]="rows"
+  [first]="first"
+  [totalRecords]="totalRecords"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="{first}–{last} de {totalRecords}"
 >
   <ng-template #header>
     <tr>
-      <th class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Descripcion</th>
-      <th class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Tipo</th>
+      <th pSortableColumn="description" class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">
+        Descripcion <p-sortIcon field="description" />
+      </th>
+      <th pSortableColumn="type" class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">
+        Tipo <p-sortIcon field="type" />
+      </th>
       <th class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Categoria</th>
       <th class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Cuenta</th>
-      <th class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Fecha</th>
-      <th class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Monto</th>
+      <th pSortableColumn="transactionDate" class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">
+        Fecha <p-sortIcon field="transactionDate" />
+      </th>
+      <th pSortableColumn="amount" class="border-gray-100!  py-3! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">
+        Monto <p-sortIcon field="amount" />
+      </th>
       <th class="border-gray-100!  py-3! text-right! text-xs! font-bold! text-gray-500! dark:border-fiz-border!  dark:text-fiz-text-3!">Acciones</th>
     </tr>
   </ng-template>
@@ -23,14 +37,17 @@
   <ng-template #body let-transaction>
     <tr class="bg-white! transition-colors hover:bg-gray-50! dark:bg-fiz-surface! dark:hover:bg-fiz-elevated/45!">
       <td class="border-gray-100! bg-white! py-4! font-semibold text-gray-800 dark:border-fiz-border! dark:bg-fiz-surface! dark:text-fiz-text!">
+        <span class="fiz-col-title">Descripción</span>
         {{ transaction.description }}
       </td>
 
       <td class="border-gray-100! bg-white! py-4! dark:border-fiz-border! dark:bg-fiz-surface!">
+        <span class="fiz-col-title">Tipo</span>
         <i [class]="getIconsWithStyleByType(transaction.type)"></i>
       </td>
 
       <td class="border-gray-100! bg-white! py-4! dark:border-fiz-border! dark:bg-fiz-surface!">
+        <span class="fiz-col-title">Categoría</span>
         <div
           class="inline-flex max-w-52 items-center gap-2 rounded-lg border bg-white px-2 py-1 text-xs font-semibold text-gray-600 dark:bg-fiz-elevated/45 dark:text-fiz-text-2"
           [style.borderColor]="getStyleCategoriesColor(transaction.idCategory)"
@@ -44,14 +61,17 @@
       </td>
 
       <td class="border-gray-100! bg-white! py-4! font-medium text-gray-600 dark:border-fiz-border! dark:bg-fiz-surface! dark:text-fiz-text-2">
+        <span class="fiz-col-title">Cuenta</span>
         {{ getAccountsName(transaction.idAccount) }}
       </td>
 
       <td class="border-gray-100! bg-white! py-4! font-medium text-gray-600 dark:border-fiz-border! dark:bg-fiz-surface! dark:text-fiz-text-2">
+        <span class="fiz-col-title">Fecha</span>
         {{ transaction.transactionDate | date: 'dd/MM/yyyy' }}
       </td>
 
       <td class="border-gray-100! bg-white! py-4! dark:border-fiz-border! dark:bg-fiz-surface!">
+        <span class="fiz-col-title">Monto</span>
         <div
           class="min-w-25 font-bold"
           [ngClass]="{ 'text-green-500': transaction.type === 'INCOME', 'text-red-500': transaction.type === 'EXPENSE' }"
@@ -67,14 +87,14 @@
             (click)="edit(transaction)"
             type="button"
             icon="pi pi-pencil"
-            class="p-button-text p-button-rounded text-fiz-purple! hover:bg-violet-50! dark:text-fiz-purple-dark! dark:hover:bg-violet-500/10!"
+            class="p-button-text p-button-rounded text-fiz-purple! hover:bg-teal-50! dark:text-fiz-purple-dark! dark:hover:bg-teal-500/10!"
           ></button>
           <button
             pButton
             (click)="delete(transaction)"
             type="button"
             icon="pi pi-trash"
-            class="p-button-text p-button-rounded text-fiz-purple! hover:bg-violet-50! dark:text-fiz-purple-dark! dark:hover:bg-violet-500/10!"
+            class="p-button-text p-button-rounded text-fiz-purple! hover:bg-teal-50! dark:text-fiz-purple-dark! dark:hover:bg-teal-500/10!"
           ></button>
         </div>
       </td>

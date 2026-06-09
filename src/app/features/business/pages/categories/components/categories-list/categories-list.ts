@@ -18,8 +18,12 @@ export class CategoriesList {
   confirmationService = inject(ConfirmationService);
   messageService = inject(MessageService);
   @Input() categories: CategoriesModel[]  = [];
+  @Input() isLoading: boolean = false;
   @Output() acciones = new EventEmitter<{ key: string; value: any }>();
   selectedCategory!: CategoriesModel;
+
+  /** Tarjetas fantasma para el esqueleto de carga. */
+  skeletons = Array.from({ length: 4 });
 
   text: any;
 
