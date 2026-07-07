@@ -57,9 +57,9 @@ export class CategoriesComponent implements OnInit {
   isLoading: boolean = false;
 
   stateOptions: any[] = [
-    { label: '', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
-    { label: '', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
-    { label: '', value: '', icon: 'pi pi-list' },
+    { label: 'Ingresos', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
+    { label: 'Gastos', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
+    { label: 'Todas', value: '', icon: 'pi pi-list' },
   ];
 
   categories$: Observable<CategoriesModel[]> = of([]);

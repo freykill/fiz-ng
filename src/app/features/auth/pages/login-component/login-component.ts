@@ -123,7 +123,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  toRegister() {
-    this.router.navigate(['/auth/register']);
+  /** Autollena las credenciales de la cuenta demo e inicia sesión de una vez. */
+  loginDemo() {
+    if (this.isLoading) return;
+    this.loginForm.patchValue({ email: 'test@test.com', password: 'test12345' });
+    this.login();
   }
 }

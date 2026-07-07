@@ -8,9 +8,8 @@ describe('TransactionForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TransactionForm]
-    })
-    .compileComponents();
+      imports: [TransactionForm],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TransactionForm);
     component = fixture.componentInstance;

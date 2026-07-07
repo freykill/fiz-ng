@@ -470,10 +470,10 @@ export class Transaction implements OnInit {
   }
 
   stateOptions: any[] = [
-    { label: '', value: 'ALL', icon: 'pi pi-list' },
-    { label: '', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
-    { label: '', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
-    // { label: 'Trasferencias', value: 'TRANSFER', icon: 'pi pi-exchange' },
+    { label: 'Todas', value: 'ALL', icon: 'pi pi-list' },
+    { label: 'Ingresos', value: 'INCOME', icon: 'pi pi-arrow-up-right' },
+    { label: 'Gastos', value: 'EXPENSE', icon: 'pi pi-arrow-down-left' },
+    // { label: 'Transferencias', value: 'TRANSFER', icon: 'pi pi-arrow-right-arrow-left' },
   ];
 
   getCategories() {

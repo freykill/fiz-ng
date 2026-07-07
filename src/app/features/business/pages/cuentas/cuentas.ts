@@ -10,11 +10,23 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { MenuItem, MessageService } from 'primeng/api';
-import { CuentaForm } from "./cuenta-form/cuenta-form";
+import { CuentaForm } from './cuenta-form/cuenta-form';
 import { AccountModel } from '../../models/account.model';
 import { BusinessService } from '../../../../core/services/business.service';
-import { BehaviorSubject, catchError, combineLatest, finalize, map, Observable, of, shareReplay, startWith, switchMap, tap } from 'rxjs';
-import { CuentaList } from "./cuenta-list/cuenta-list";
+import {
+  BehaviorSubject,
+  catchError,
+  combineLatest,
+  finalize,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
+import { CuentaList } from './cuenta-list/cuenta-list';
 import { emptyPaginated } from '../../../../core/common/response.model';
 import { FizDataPanel, FizPageHeader } from '../../../../shared/components';
 @Component({
@@ -61,9 +73,9 @@ export class CuentasComponent implements OnInit {
 
   accionesCuenta($event: { key: string; value: AccountModel }) {
     if ($event.key === 'save') {
-      if($event.value.idAccount){
+      if ($event.value.idAccount) {
         this.updateCuenta($event.value);
-      } else{
+      } else {
         this.saveCuenta($event.value);
       }
     } else if ($event.key === 'delete') {
@@ -148,7 +160,10 @@ export class CuentasComponent implements OnInit {
 
   updateCuenta(cuenta: AccountModel) {
     this.isLoading = true;
-    this.businessService.updateAccount(cuenta.idAccount!, cuenta).subscribe({
+    // No reenviar el balance: el backend lo trataría como ajuste manual y
+    // desalinearía el saldo del historial de transacciones.
+    const { balance, ...payload } = cuenta;
+    this.businessService.updateAccount(cuenta.idAccount!, payload as AccountModel).subscribe({
       next: (resp) => {
         this.messageService.add({
           severity: 'success',
@@ -172,7 +187,7 @@ export class CuentasComponent implements OnInit {
     });
   }
 
-    deleteAccount(account: AccountModel) {
+  deleteAccount(account: AccountModel) {
     this.isLoading = true;
     this.businessService.deleteAccount(account.idAccount!).subscribe({
       next: () => {

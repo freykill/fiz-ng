@@ -8,9 +8,8 @@ describe('CuentaForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CuentaForm]
-    })
-    .compileComponents();
+      imports: [CuentaForm],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(CuentaForm);
     component = fixture.componentInstance;

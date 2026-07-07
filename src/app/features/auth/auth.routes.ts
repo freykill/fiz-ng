@@ -11,10 +11,6 @@ export const AuthRoutes: Routes = [
         loadComponent: () => import('./pages/login-component/login-component').then((m) => m.LoginComponent),
       },
       {
-        path: 'register',
-        loadComponent: () => import('./pages/register.component/register.component').then((m) => m.RegisterComponent),
-      },
-      {
         path: '',
         pathMatch: 'full',
         redirectTo: 'login',

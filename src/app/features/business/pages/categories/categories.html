@@ -1,11 +1,11 @@
 <div class="flex min-h-full flex-col gap-5">
   <fiz-page-header
-    title="Categorias"
-    description="Organiza tus ingresos y gastos por categorias."
+    title="Categorías"
+    description="Organiza tus ingresos y gastos por categorías."
     [breadcrumbHome]="breadcrumbHome"
     [breadcrumbItems]="breadcrumbItems"
   >
-    <button page-actions icon="pi pi-plus" (click)="newCategoria()" pButton>Nueva categoria</button>
+    <button page-actions icon="pi pi-plus" (click)="newCategoria()" pButton>Nueva categoría</button>
   </fiz-page-header>
 
   <!-- Toolbar de filtros (separada de la lista) -->
@@ -31,13 +31,20 @@
     <div class="w-full lg:w-72">
       <p-iconfield>
         <p-inputicon class="pi pi-search" />
-        <input pInputText pSize="small" class="w-full" (input)="filter($event)" placeholder="Buscar categorias" type="text" />
+        <input
+          pInputText
+          pSize="small"
+          class="w-full"
+          (input)="filter($event)"
+          placeholder="Buscar categorías"
+          type="text"
+        />
       </p-iconfield>
     </div>
   </div>
 
   <!-- Card de la lista -->
-  <fiz-data-panel title="Listado" description="Consulta y administra tus categorias.">
+  <fiz-data-panel title="Listado" description="Consulta y administra tus categorías.">
     <div class="p-4">
       <app-categories-list
         (acciones)="accionesCategoriesList($event)"

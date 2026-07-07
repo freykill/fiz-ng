@@ -23,8 +23,12 @@ export const BusinessRoutes: Routes = [
         loadComponent: () => import('./pages/transaction/transaction').then((m) => m.Transaction),
       },
       {
+        path: 'budgets',
+        loadComponent: () => import('./pages/budgets/budgets').then((m) => m.BudgetsComponent),
+      },
+      {
         path: 'dashboard',
-        loadComponent: () => import('../business/pages/dashboard/dashboard').then(m => m.Dashboard)
+        loadComponent: () => import('../business/pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: '',

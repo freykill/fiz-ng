@@ -1,0 +1,189 @@
+<div class="flex min-h-full flex-col gap-5">
+  <fiz-page-header
+    title="Presupuestos"
+    description="Define un límite mensual por categoría y controla cuánto llevas gastado."
+    [breadcrumbHome]="breadcrumbHome"
+    [breadcrumbItems]="breadcrumbItems"
+  >
+    <button page-actions icon="pi pi-plus" (click)="newBudget()" pButton>Nuevo presupuesto</button>
+  </fiz-page-header>
+
+  <fiz-data-panel title="Presupuestos del mes" description="El gasto real se calcula con tus transacciones.">
+    <div panel-actions class="flex items-center gap-2">
+      <div
+        class="flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-1 py-1 dark:border-fiz-border dark:bg-fiz-surface"
+      >
+        <button
+          type="button"
+          (click)="prevMonth()"
+          aria-label="Mes anterior"
+          class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-fiz-text-2 dark:hover:bg-fiz-elevated"
+        >
+          <i class="pi pi-chevron-left text-xs"></i>
+        </button>
+        <span class="min-w-32 text-center text-sm font-medium text-gray-700 dark:text-fiz-text">{{ monthLabel }}</span>
+        <button
+          type="button"
+          (click)="nextMonth()"
+          aria-label="Mes siguiente"
+          class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-fiz-text-2 dark:hover:bg-fiz-elevated"
+        >
+          <i class="pi pi-chevron-right text-xs"></i>
+        </button>
+      </div>
+      @if (!isCurrentMonth) {
+        <button
+          type="button"
+          (click)="goToCurrentMonth()"
+          class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-fiz-purple hover:bg-gray-50 dark:border-fiz-border dark:bg-fiz-surface dark:hover:bg-fiz-elevated"
+        >
+          Hoy
+        </button>
+      }
+    </div>
+
+    <div class="flex flex-col gap-4 p-4">
+      @if (budgets$ | async; as budgets) {
+        @if (budgets.length === 0) {
+          <fiz-empty-state
+            icon="pi pi-chart-pie"
+            title="Sin presupuestos este mes"
+            description="Crea un presupuesto por categoría de gasto (ej: Comida, Transporte) y FIZ te avisa cuando te acerques al límite."
+          >
+            <button pButton icon="pi pi-plus" (click)="newBudget()">Crear presupuesto</button>
+          </fiz-empty-state>
+        } @else {
+          <!-- Resumen del mes -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div
+              class="flex flex-col gap-1 rounded-xl border border-gray-100 bg-gray-50/60 p-3 dark:border-fiz-border dark:bg-fiz-card"
+            >
+              <span class="text-xs text-gray-500 dark:text-fiz-text-3">Presupuestado</span>
+              <span class="text-lg font-bold tracking-tight text-gray-900 dark:text-fiz-text">
+                ${{ totalAmount(budgets) | number: '1.2-2' }}
+              </span>
+            </div>
+            <div
+              class="flex flex-col gap-1 rounded-xl border border-gray-100 bg-gray-50/60 p-3 dark:border-fiz-border dark:bg-fiz-card"
+            >
+              <span class="text-xs text-gray-500 dark:text-fiz-text-3">Gastado</span>
+              <span class="text-lg font-bold tracking-tight text-gray-900 dark:text-fiz-text">
+                ${{ totalSpent(budgets) | number: '1.2-2' }}
+              </span>
+            </div>
+            <div
+              class="flex flex-col gap-1 rounded-xl border border-gray-100 bg-gray-50/60 p-3 dark:border-fiz-border dark:bg-fiz-card"
+            >
+              <span class="text-xs text-gray-500 dark:text-fiz-text-3">Disponible</span>
+              <span
+                class="text-lg font-bold tracking-tight"
+                [ngClass]="
+                  totalRemaining(budgets) < 0 ? 'text-rose-600 dark:text-fiz-error' : 'text-gray-900 dark:text-fiz-text'
+                "
+              >
+                ${{ totalRemaining(budgets) | number: '1.2-2' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Medidores por categoría -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            @for (budget of budgets; track budget.idBudget) {
+              <div
+                class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fiz-teal/50 hover:shadow-sm dark:border-fiz-border dark:bg-fiz-card dark:hover:border-fiz-teal/40"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    <span
+                      class="h-3 w-3 shrink-0 rounded-full"
+                      [style.background]="budget.category.color || '#94a3b8'"
+                    ></span>
+                    <h4 class="truncate font-medium text-gray-800 dark:text-fiz-text">{{ budget.category.name }}</h4>
+                  </div>
+                  <div class="shrink-0">
+                    <i
+                      (click)="selectedBudget = budget; menu.toggle($event)"
+                      class="pi pi-ellipsis-v cursor-pointer text-gray-400 hover:text-fiz-info dark:text-fiz-text-3 dark:hover:text-fiz-info"
+                    ></i>
+                    <p-menu #menu [model]="menuItems" [popup]="true" [appendTo]="'body'" />
+                  </div>
+                </div>
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <p class="text-xl font-bold tracking-tight text-gray-900 dark:text-fiz-text">
+                    ${{ budget.spent | number: '1.2-2' }}
+                  </p>
+                  <p class="text-sm text-gray-500 dark:text-fiz-text-3">de ${{ budget.amount | number: '1.2-2' }}</p>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-fiz-elevated">
+                    <div
+                      class="h-2 rounded-full transition-all"
+                      [ngClass]="barClass(budget)"
+                      [style.width.%]="barWidth(budget)"
+                    ></div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-gray-500 dark:text-fiz-text-3">{{ budget.percentage }}% usado</span>
+                    @if (budget.percentage >= 100) {
+                      <span
+                        class="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 font-medium text-rose-700 dark:bg-fiz-error/15 dark:text-fiz-error"
+                      >
+                        <i class="pi pi-exclamation-circle text-[10px]"></i>
+                        Excedido por ${{ budget.spent - budget.amount | number: '1.2-2' }}
+                      </span>
+                    } @else if (budget.percentage >= 80) {
+                      <span
+                        class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-fiz-warning/15 dark:text-fiz-warning"
+                      >
+                        <i class="pi pi-exclamation-triangle text-[10px]"></i>
+                        Cerca del límite
+                      </span>
+                    } @else {
+                      <span class="text-gray-500 dark:text-fiz-text-3"
+                        >Disponible: ${{ budget.remaining | number: '1.2-2' }}</span
+                      >
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <!-- Skeleton -->
+        <div class="grid animate-pulse grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (i of skeletons; track $index) {
+            <div
+              class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-fiz-border dark:bg-fiz-card"
+            >
+              <div class="flex items-center gap-2.5">
+                <div class="h-3 w-3 rounded-full bg-gray-200 dark:bg-fiz-elevated"></div>
+                <div class="h-4 w-28 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <div class="h-6 w-20 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+                <div class="h-4 w-16 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+              </div>
+              <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-fiz-elevated"></div>
+              <div class="h-3 w-24 rounded bg-gray-200 dark:bg-fiz-elevated"></div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </fiz-data-panel>
+
+  @if (viewDialogForm) {
+    <app-budget-form
+      [viewDialogForm]="viewDialogForm"
+      [budgetSelected]="budgetSelected"
+      [categories]="availableCategories"
+      [monthLabel]="monthLabel"
+      [isLoading]="isLoading"
+      (acciones)="accionesBudget($event)"
+      (closeModal)="viewDialogForm = false"
+    ></app-budget-form>
+  }
+</div>

@@ -1,9 +1,19 @@
-<p-dialog [modal]="true" [(visible)]="viewDialogForm" [style]="{ width: '30rem' }" (onHide)="close()" [closable]="!isLoading"
-  [closeOnEscape]="false">
+<p-dialog
+  [modal]="true"
+  [(visible)]="viewDialogForm"
+  [style]="{ width: '30rem' }"
+  (onHide)="close()"
+  [closable]="!isLoading"
+  [closeOnEscape]="false"
+>
   <ng-template #header>
     <div class="flex flex-col gap-2">
-      <h4 class="text-lg font-semibold">{{categorieSelected ? 'Editar Categoria' : 'Nueva Categoria'}}</h4>
-      <p class="text-gray-600 text-sm">Completa la informacion de la {{categorieSelected ? 'la' : 'nueva'}} categoria</p>
+      <h4 class="text-lg font-semibold">{{ categorieSelected ? 'Editar categoría' : 'Nueva categoría' }}</h4>
+      <p class="text-gray-600 text-sm dark:text-fiz-text-3">
+        {{
+          categorieSelected ? 'Actualiza los datos de la categoría' : 'Completa la información de la nueva categoría'
+        }}
+      </p>
     </div>
   </ng-template>
 
@@ -64,13 +74,12 @@
     </div>
   </form>
 
-  <ng-template #footer >
-
-    <p-button [disabled]="isLoading" label="Cancelar" severity="secondary" (click)="close()" >
+  <ng-template #footer>
+    <p-button [disabled]="isLoading" label="Cancelar" severity="secondary" (click)="close()">
       <i class="pi pi-times"></i>
     </p-button>
-    <p-button [disabled]="isLoading" [label]="categorieSelected ? 'Actualizar' : 'Guardar'" (click)="save()" >
-      <i class="pi" [ngClass]="{'pi-check': !isLoading , 'pi-spin pi-spinner': isLoading}"></i>
-    </p-button >
+    <p-button [disabled]="isLoading" [label]="categorieSelected ? 'Actualizar' : 'Guardar'" (click)="save()">
+      <i class="pi" [ngClass]="{ 'pi-check': !isLoading, 'pi-spin pi-spinner': isLoading }"></i>
+    </p-button>
   </ng-template>
 </p-dialog>

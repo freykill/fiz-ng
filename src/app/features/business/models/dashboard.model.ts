@@ -1,5 +1,7 @@
 export interface DashboardSummary {
   totalBalance: number;
+  /** Balance desglosado por moneda; con más de una moneda `totalBalance` mezcla divisas. */
+  totalBalanceByCurrency?: Record<string, number>;
   monthlyIncome: number;
   monthlyExpenses: number;
   monthlyBalance: number;
@@ -41,6 +43,7 @@ export interface AccountSummary {
   name: string;
   type: string;
   balance: number;
+  currency?: string;
   createdAt: string | null;
   updatedAt: string;
   idUser: number;

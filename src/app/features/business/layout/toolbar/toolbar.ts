@@ -58,18 +58,27 @@ export class ToolbarComponent {
     localStorage.setItem(this.themeStorageKey, isDarkMode ? 'dark' : 'light');
   }
 
-  getName(){
+  getName() {
     const user = this.authService.getUser()?.name;
     return user ? user : 'Usuario';
   }
 
-  getEmail(){
+  /** Iniciales para el avatar (máx. 2, ej: "Freddy Diaz" → "FD"). */
+  getInitials(): string {
+    const parts = this.getName().trim().split(/\s+/);
+    const initials = parts
+      .slice(0, 2)
+      .map((p) => p.charAt(0).toUpperCase())
+      .join('');
+    return initials || 'U';
+  }
+
+  getEmail() {
     const email = this.authService.getUser()?.email;
     return email ? email : 'Email no disponible';
   }
 
   singnOut() {
-
     this.authService.logout().subscribe({
       next: () => {
         this.authService.clearSession();
@@ -78,7 +87,7 @@ export class ToolbarComponent {
       error: (err) => {
         this.authService.clearSession();
         this.router.navigate(['/auth/login']);
-      }
+      },
     });
   }
 }

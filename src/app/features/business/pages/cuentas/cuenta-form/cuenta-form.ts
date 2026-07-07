@@ -30,7 +30,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
     ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
-    InputNumberModule
+    InputNumberModule,
   ],
   templateUrl: './cuenta-form.html',
   styleUrl: './cuenta-form.css',
@@ -46,12 +46,13 @@ export class CuentaForm {
   fb = inject(FormBuilder);
 
   visible: boolean = true;
-  optionsCategories = [
-    { name: 'BANCO', code: 'BANK' },
-    { name: 'EFECTIVO', code: 'CASH' },
-    { name: 'TARJETA', code: 'CARD' },
+  typeOptions = [
+    { name: 'Banco', code: 'BANK' },
+    { name: 'Efectivo', code: 'CASH' },
+    { name: 'Tarjeta', code: 'CARD' },
   ];
-  color: any;
+  /** Monedas comunes (el backend acepta cualquier código ISO 4217). */
+  currencyOptions = ['USD', 'EUR', 'COP', 'MXN', 'ARS', 'CLP', 'PEN', 'BRL', 'BOB'];
   formAccount!: FormGroup;
 
   close() {
@@ -65,7 +66,8 @@ export class CuentaForm {
     this.formAccount = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       type: [this.currentType, [Validators.required]],
-      balance: [0, [Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      balance: [0],
+      currency: ['USD', [Validators.required]],
     });
 
     if (this.cuentaSelected) {
@@ -73,10 +75,11 @@ export class CuentaForm {
         name: this.cuentaSelected.name,
         type: this.cuentaSelected.type,
         balance: this.cuentaSelected.balance,
+        currency: this.cuentaSelected.currency || 'USD',
       });
 
+      // El balance lo mueven las transacciones; editarlo aquí desalinearía el historial.
       this.formAccount.get('balance')?.disable();
-
     }
   }
 
@@ -103,11 +106,11 @@ export class CuentaForm {
 
   save() {
     if (this.formAccount.valid) {
-
       const payload: AccountModel = {
         name: this.formAccount.get('name')?.value.trim(),
         type: this.formAccount.get('type')?.value,
         balance: this.formAccount.get('balance')?.getRawValue() || 0,
+        currency: this.formAccount.get('currency')?.value,
       };
 
       if (this.cuentaSelected && this.cuentaSelected.idAccount) {

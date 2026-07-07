@@ -1,51 +1,27 @@
-<aside class="sidebar-shell" >
-  <!-- <header class="sidebar-brand">
-    <div class="brand-copy">
-      <h1>FIZ Finance</h1>
-      <p>Panel de control</p>
-    </div>
-  </header> -->
+<aside class="sidebar-shell">
+  <nav class="sidebar-nav" aria-label="Menú principal">
+    @for (section of sections; track section.label) {
+      <div class="nav-section">
+        <p class="nav-eyebrow">{{ section.label }}</p>
 
-  <nav class="sidebar-nav" aria-label="Menu principal">
-    <p class="nav-eyebrow">Principal</p>
-
-    @for (item of menu; track idx; let idx = $index) {
-      <section class="nav-group" [class.is-open]="expandedIndex === idx" [class.is-active]="contieneRuta(item.children)">
-        <button
-          type="button"
-          class="nav-parent"
-          [class.is-active]="contieneRuta(item.children)"
-          [attr.aria-expanded]="expandedIndex === idx"
-          (click)="toggleSubmenu(idx)"
-        >
-          <span class="nav-icon">
-            <i class="pi" [ngClass]="item.icon"></i>
-          </span>
-          <span class="nav-label">{{ item.label }}</span>
-          <i class="pi pi-angle-right nav-caret" [class.is-open]="expandedIndex === idx"></i>
-        </button>
-
-        @if (expandedIndex === idx) {
-          <div class="nav-children">
-            @for (child of item.children; track child.route) {
-              <button
-                type="button"
-                class="nav-child"
-                [class.is-active]="isRouteActive(child.route)"
-                (click)="navigateTo(child.route)"
-              >
-                <span class="child-icon">
-                  <i class="pi" [ngClass]="child.icon"></i>
-                </span>
-                <span class="child-label">{{ child.label }}</span>
-                @if (isRouteActive(child.route)) {
-                  <span class="active-dot" aria-hidden="true"></span>
-                }
-              </button>
+        @for (item of section.items; track item.route) {
+          <button
+            type="button"
+            class="nav-item"
+            [class.is-active]="isRouteActive(item.route)"
+            [attr.aria-current]="isRouteActive(item.route) ? 'page' : null"
+            (click)="navigateTo(item.route)"
+          >
+            <span class="nav-icon">
+              <i [ngClass]="item.icon"></i>
+            </span>
+            <span class="nav-label">{{ item.label }}</span>
+            @if (isRouteActive(item.route)) {
+              <span class="active-dot" aria-hidden="true"></span>
             }
-          </div>
+          </button>
         }
-      </section>
+      </div>
     }
   </nav>
 </aside>

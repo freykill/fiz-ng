@@ -6,16 +6,10 @@
     [breadcrumbItems]="breadcrumbItems"
   >
     <div page-actions class="flex items-center gap-2">
-      <button
-        icon="pi pi-download"
-        severity="secondary"
-        [outlined]="true"
-        (click)="exportCsv()"
-        pButton
-      >
+      <button icon="pi pi-download" severity="secondary" [outlined]="true" (click)="exportCsv()" pButton>
         Exportar
       </button>
-      <button icon="pi pi-plus" (click)="newTransaction()" pButton>Nueva transaccion</button>
+      <button icon="pi pi-plus" (click)="newTransaction()" pButton>Nueva transacción</button>
     </div>
   </fiz-page-header>
 
@@ -124,7 +118,10 @@
             class="flex items-center gap-1.5 rounded-full bg-gray-100 py-1 pl-3 pr-2 text-xs font-medium text-gray-700 dark:bg-fiz-elevated dark:text-fiz-text-2"
           >
             <i class="pi pi-wallet text-[10px]"></i> {{ selectedAccountName }}
-            <i class="pi pi-times-circle cursor-pointer text-sm text-gray-400 hover:text-fiz-error" (click)="clearAccount()"></i>
+            <i
+              class="pi pi-times-circle cursor-pointer text-sm text-gray-400 hover:text-fiz-error"
+              (click)="clearAccount()"
+            ></i>
           </span>
         }
         @if (filterCategory != null) {
@@ -132,7 +129,10 @@
             class="flex items-center gap-1.5 rounded-full bg-gray-100 py-1 pl-3 pr-2 text-xs font-medium text-gray-700 dark:bg-fiz-elevated dark:text-fiz-text-2"
           >
             <i class="pi pi-tag text-[10px]"></i> {{ selectedCategoryName }}
-            <i class="pi pi-times-circle cursor-pointer text-sm text-gray-400 hover:text-fiz-error" (click)="clearCategory()"></i>
+            <i
+              class="pi pi-times-circle cursor-pointer text-sm text-gray-400 hover:text-fiz-error"
+              (click)="clearCategory()"
+            ></i>
           </span>
         }
         @if (filterDateRange && filterDateRange[0]) {
@@ -140,7 +140,10 @@
             class="flex items-center gap-1.5 rounded-full bg-gray-100 py-1 pl-3 pr-2 text-xs font-medium text-gray-700 dark:bg-fiz-elevated dark:text-fiz-text-2"
           >
             <i class="pi pi-calendar text-[10px]"></i> {{ dateRangeLabel }}
-            <i class="pi pi-times-circle cursor-pointer text-sm text-gray-400 hover:text-fiz-error" (click)="clearDateRange()"></i>
+            <i
+              class="pi pi-times-circle cursor-pointer text-sm text-gray-400 hover:text-fiz-error"
+              (click)="clearDateRange()"
+            ></i>
           </span>
         }
       </div>
@@ -162,7 +165,7 @@
     ></app-transaction-list>
   </fiz-data-panel>
 
-  @if(viewDialogForm){
+  @if (viewDialogForm) {
     <app-transaction-form
       [viewDialogForm]="viewDialogForm"
       (acciones)="accionesTransaction($event)"

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TransactionList } from './transaction-list';
 
@@ -8,9 +9,9 @@ describe('TransactionList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TransactionList]
-    })
-    .compileComponents();
+      imports: [TransactionList],
+      providers: [MessageService, ConfirmationService],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TransactionList);
     component = fixture.componentInstance;

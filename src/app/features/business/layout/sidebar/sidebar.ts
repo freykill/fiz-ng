@@ -1,96 +1,67 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { MenuModule } from 'primeng/menu';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
-type SidebarChild = {
+type SidebarItem = {
   label: string;
   icon: string;
   route: string;
 };
 
-type SidebarMenuItem = {
+type SidebarSection = {
   label: string;
-  icon: string;
-  children: SidebarChild[];
+  items: SidebarItem[];
 };
 
 @Component({
   selector: 'app-sidebar',
-  imports: [MenuModule, CommonModule],
+  imports: [CommonModule],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
 export class SidebarComponent implements OnInit {
-  // vamos a capturar la rut ay pintar el menu dependiendo de la ruta
-  router = inject(Router);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+
   currentRuta = '';
-  expandedIndex: number | null = null;
 
-  menu: SidebarMenuItem[] = [
-    // {
-    //   label: 'Dashboard',
-    //   icon: 'pi pi-home',
-    //   route: '/principal/dashboard',
-    // },
-
-    // Core de la app
+  sections: SidebarSection[] = [
     {
-      label: 'Finanzas',
-      icon: 'pi pi-wallet',
-      children: [
-        { label: 'Dashboard', icon: 'pi pi-home', route: '/principal/dashboard' },
-        { label: 'Categorias', icon: 'pi pi-plus', route: '/principal/categories' },
-        { label: 'Cuentas', icon: 'pi pi-list', route: '/principal/cuentas' },
-        { label: 'Transacciones', icon: 'pi pi-calendar', route: '/principal/transactions' },
+      label: 'Principal',
+      items: [
+        { label: 'Dashboard', icon: 'pi pi-objects-column', route: '/principal/dashboard' },
+        { label: 'Transacciones', icon: 'pi pi-arrow-right-arrow-left', route: '/principal/transactions' },
+        { label: 'Presupuestos', icon: 'pi pi-chart-pie', route: '/principal/budgets' },
+        { label: 'Cuentas', icon: 'pi pi-wallet', route: '/principal/cuentas' },
+        { label: 'Categorías', icon: 'pi pi-tags', route: '/principal/categories' },
       ],
     },
-
     {
-      label: 'Configuracion',
-      icon: 'pi pi-cog',
-      children: [
-        { label: 'Perfil', icon: 'pi pi-user', route: '/principal/usuarios' },
-      ],
+      label: 'Configuración',
+      items: [{ label: 'Perfil', icon: 'pi pi-user', route: '/principal/usuarios' }],
     },
-
   ];
 
   ngOnInit(): void {
     this.currentRuta = this.router.url;
-    this.menu.forEach((item, idx) => {
-      if (item?.children) {
-        item.children.forEach((child) => {
-          if (this.currentRuta.includes(child.route)) {
-            this.expandedIndex = idx;
-          }
-        });
-      }
-    });
+
+    // Mantiene el item activo sincronizado aunque la navegación ocurra fuera del sidebar.
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => (this.currentRuta = event.urlAfterRedirects));
   }
 
   navigateTo(route: string) {
     this.router.navigate([route]);
-    this.currentRuta = route;
-  }
-
-  contieneRuta(child?: SidebarChild[]): boolean {
-    if (!child) return false;
-
-    for (const element of child) {
-      if (this.isRouteActive(element.route)) {
-        return true;
-      }
-    }
-
-    return false;
   }
 
   isRouteActive(route: string): boolean {
-    return this.currentRuta === route || this.currentRuta.startsWith(`${route}/`);
-  }
-
-  toggleSubmenu(idx: number) {
-    this.expandedIndex = this.expandedIndex === idx ? null : idx;
+    const current = this.currentRuta.split('?')[0];
+    return current === route || current.startsWith(`${route}/`);
   }
 }

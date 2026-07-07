@@ -1,0 +1,83 @@
+<p-dialog
+  [modal]="true"
+  [(visible)]="viewDialogForm"
+  [style]="{ width: '28rem' }"
+  (onHide)="close()"
+  [closable]="!isLoading"
+  [closeOnEscape]="false"
+>
+  <ng-template #header>
+    <div class="flex flex-col gap-2">
+      <h4 class="text-lg font-semibold">{{ budgetSelected ? 'Editar presupuesto' : 'Nuevo presupuesto' }}</h4>
+      <p class="text-gray-600 text-sm dark:text-fiz-text-3">
+        {{ budgetSelected ? 'Ajusta el límite de gasto para ' : 'Define un límite de gasto para '
+        }}{{ monthLabel | lowercase }}
+      </p>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="formBudget" class="grid gap-3">
+    <div class="flex flex-col gap-1">
+      <label for="budgetCategory">Categoría de gasto</label>
+      @if (budgetSelected) {
+        <div
+          class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm dark:border-fiz-border dark:bg-fiz-elevated"
+        >
+          <span class="h-2.5 w-2.5 rounded-full" [style.background]="budgetSelected.category.color || '#94a3b8'"></span>
+          <span class="text-gray-700 dark:text-fiz-text-2">{{ budgetSelected.category.name }}</span>
+        </div>
+      } @else {
+        <p-select
+          formControlName="idCategory"
+          [options]="categories"
+          optionLabel="name"
+          optionValue="idCategory"
+          [appendTo]="'body'"
+          [filter]="categories.length > 8"
+          id="budgetCategory"
+          placeholder="Selecciona una categoría"
+        >
+          <ng-template let-cat #item>
+            <span class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full" [style.background]="cat.color"></span>{{ cat.name }}
+            </span>
+          </ng-template>
+        </p-select>
+        @if (getMessage('idCategory')) {
+          <span class="text-xs pl-1 text-red-600">{{ getMessage('idCategory') }}</span>
+        }
+        @if (categories.length === 0) {
+          <span class="text-xs pl-1 text-gray-500 dark:text-fiz-text-3">
+            Todas tus categorías de gasto ya tienen presupuesto este mes.
+          </span>
+        }
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="budgetAmount">Monto límite</label>
+      <p-inputnumber
+        inputId="budgetAmount"
+        fluid
+        placeholder="0.00"
+        mode="decimal"
+        [min]="0"
+        [minFractionDigits]="2"
+        [maxFractionDigits]="2"
+        formControlName="amount"
+      />
+      @if (getMessage('amount')) {
+        <span class="text-xs pl-1 text-red-600">{{ getMessage('amount') }}</span>
+      }
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button [disabled]="isLoading" label="Cancelar" severity="secondary" (click)="close()">
+      <i class="pi pi-times"></i>
+    </p-button>
+    <p-button [disabled]="isLoading" [label]="budgetSelected ? 'Actualizar' : 'Guardar'" (click)="save()">
+      <i class="pi" [ngClass]="{ 'pi-check': !isLoading, 'pi-spin pi-spinner': isLoading }"></i>
+    </p-button>
+  </ng-template>
+</p-dialog>

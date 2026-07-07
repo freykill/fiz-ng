@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
-const urlPublic = ['/auth/login', '/auth/register', '/auth/refresh'];
+const urlPublic = ['/auth/login', '/auth/refresh'];
 
 // 1. Candado para saber si ya hay una petición de refresh en curso
 let isRefreshing = false;

@@ -1,53 +1,90 @@
-<p-dialog [modal]="true" [(visible)]="viewDialogForm" [style]="{ width: '30rem' }" (onHide)="close()"
-  [closable]="!isLoading" [closeOnEscape]="false">
+<p-dialog
+  [modal]="true"
+  [(visible)]="viewDialogForm"
+  [style]="{ width: '30rem' }"
+  (onHide)="close()"
+  [closable]="!isLoading"
+  [closeOnEscape]="false"
+>
   <ng-template #header>
     <div class="flex flex-col gap-2">
-      <h4 class="text-lg font-semibold">{{cuentaSelected ? 'Editar Cuenta' : 'Nueva Cuenta'}}</h4>
-      <p class="text-gray-600 text-sm">Completa la informacion de la {{cuentaSelected ? 'la' : 'nueva'}} cuenta</p>
+      <h4 class="text-lg font-semibold">{{ cuentaSelected ? 'Editar cuenta' : 'Nueva cuenta' }}</h4>
+      <p class="text-gray-600 text-sm dark:text-fiz-text-3">
+        {{ cuentaSelected ? 'Actualiza los datos de la cuenta' : 'Completa la información de la nueva cuenta' }}
+      </p>
     </div>
   </ng-template>
 
-  <form action="" [formGroup]="formAccount" class="grid gap-3">
-
+  <form [formGroup]="formAccount" class="grid gap-3">
     <div class="flex flex-col gap-1">
-      <label for="categoryName">Nombre de la cuenta</label>
-      <input type="text" formControlName="name" id="categoryName" pInputText placeholder="Ejemplo: Cuenta Bancaria" />
+      <label for="accountName">Nombre de la cuenta</label>
+      <input type="text" formControlName="name" id="accountName" pInputText placeholder="Ejemplo: Banco Principal" />
       @if (getMessage('name')) {
-      <span class="text-xs pl-1 text-red-600">{{ getMessage('name') }}</span>
+        <span class="text-xs pl-1 text-red-600">{{ getMessage('name') }}</span>
       }
     </div>
 
     <div class="flex flex-col gap-1">
-      <label for="categoryType">Tipo de categoría</label>
-      <p-select formControlName="type" [options]="optionsCategories" optionLabel="name" optionValue="code"
-        [appendTo]="'body'" id="accountType" placeholder="Selecciona una cuenta" />
+      <label for="accountType">Tipo de cuenta</label>
+      <p-select
+        formControlName="type"
+        [options]="typeOptions"
+        optionLabel="name"
+        optionValue="code"
+        [appendTo]="'body'"
+        id="accountType"
+        placeholder="Selecciona un tipo"
+      />
       @if (getMessage('type')) {
-      <span class="text-xs pl-1 text-red-600">{{ getMessage('type') }}</span>
+        <span class="text-xs pl-1 text-red-600">{{ getMessage('type') }}</span>
       }
     </div>
 
-    <div class="flex flex-col gap-1">
-      <label for="categoryColor">Color de la cuenta</label>
-      <div class="flex gap-2 ">
-      <p-inputnumber inputId="integeronly" fluid placeholder="0.00" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" formControlName="balance"  />
-
-        <!-- <input type="number" class="w-full" id="balance" pInputText formControlName="balance" placeholder="#22c55e" /> -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1">
+        <label for="accountBalance">Balance inicial</label>
+        <p-inputnumber
+          inputId="accountBalance"
+          fluid
+          placeholder="0.00"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          formControlName="balance"
+        />
+        @if (getMessage('balance')) {
+          <span class="text-xs pl-1 text-red-600">{{ getMessage('balance') }}</span>
+        }
       </div>
-      @if (getMessage('balance')) {
-      <span class="text-xs pl-1 text-red-600">{{ getMessage('balance') }}</span>
-      }
+
+      <div class="flex flex-col gap-1">
+        <label for="accountCurrency">Moneda</label>
+        <p-select
+          formControlName="currency"
+          [options]="currencyOptions"
+          [appendTo]="'body'"
+          id="accountCurrency"
+          placeholder="Moneda"
+        />
+      </div>
     </div>
 
-
+    @if (cuentaSelected) {
+      <p
+        class="flex items-start gap-2 rounded-lg bg-gray-50 p-2.5 text-xs text-gray-500 dark:bg-fiz-elevated dark:text-fiz-text-3"
+      >
+        <i class="pi pi-info-circle mt-0.5"></i>
+        El balance se ajusta automáticamente con tus transacciones, por eso no se edita aquí.
+      </p>
+    }
   </form>
 
   <ng-template #footer>
-
     <p-button [disabled]="isLoading" label="Cancelar" severity="secondary" (click)="close()">
       <i class="pi pi-times"></i>
     </p-button>
     <p-button [disabled]="isLoading" [label]="cuentaSelected ? 'Actualizar' : 'Guardar'" (click)="save()">
-      <i class="pi" [ngClass]="{'pi-check': !isLoading , 'pi-spin pi-spinner': isLoading}"></i>
+      <i class="pi" [ngClass]="{ 'pi-check': !isLoading, 'pi-spin pi-spinner': isLoading }"></i>
     </p-button>
   </ng-template>
 </p-dialog>

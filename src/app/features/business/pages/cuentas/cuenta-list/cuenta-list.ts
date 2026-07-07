@@ -1,19 +1,18 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { AccountModel } from '../../../models/account.model';
-import { Menu } from "primeng/menu";
+import { AccountModel, accountTypeLabel } from '../../../models/account.model';
+import { Menu } from 'primeng/menu';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from 'primeng/button';
-import { FizEmptyState } from '../../../../../shared/components';
+import { FizAccountIcon, FizEmptyState } from '../../../../../shared/components';
 
 @Component({
   selector: 'app-cuenta-list',
-  imports: [Menu, CommonModule, ButtonDirective, FizEmptyState],
+  imports: [Menu, CommonModule, ButtonDirective, FizEmptyState, FizAccountIcon],
   templateUrl: './cuenta-list.html',
   styleUrl: './cuenta-list.css',
 })
 export class CuentaList {
-
   confirmationService = inject(ConfirmationService);
   messageService = inject(MessageService);
   @Input() accounts: AccountModel[] = [];
@@ -21,10 +20,10 @@ export class CuentaList {
   @Output() acciones = new EventEmitter<{ key: string; value: any }>();
   selectedAccount!: AccountModel;
 
+  accountTypeLabel = accountTypeLabel;
+
   /** Tarjetas fantasma para el esqueleto de carga. */
   skeletons = Array.from({ length: 4 });
-
-  text: any;
 
   items = [
     {
@@ -55,27 +54,12 @@ export class CuentaList {
     this.acciones.emit({ key: 'edit', value: this.selectedAccount });
   }
 
-
-
   viewLess() {
     this.acciones.emit({ key: 'viewLess', value: null });
   }
 
   create() {
     this.acciones.emit({ key: 'create', value: null });
-  }
-
-  getBackgroundColor(hex: string): string {
-    // Convierte #RRGGBB a rgba con opacidad baja
-    const rgb = hex.replace('#', '').match(/.{1,2}/g);
-    if (!rgb) return hex;
-    return `rgba(${parseInt(rgb[0], 16)},${parseInt(rgb[1], 16)},${parseInt(rgb[2], 16)},0.15)`;
-  }
-
-  getTextColor(hex: string): string {
-    const rgb = hex.replace('#', '').match(/.{1,2}/g);
-    if (!rgb) return hex;
-    return `rgba(${parseInt(rgb[0], 16)},${parseInt(rgb[1], 16)},${parseInt(rgb[2], 16)},1)`;
   }
 
   deleteMode() {
@@ -104,6 +88,4 @@ export class CuentaList {
       // },
     });
   }
-
-
 }

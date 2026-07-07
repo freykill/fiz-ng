@@ -1,40 +1,59 @@
-<div class="flex md:flex-row flex-col bg-white dark:bg-fiz-surface w-full h-27 md:h-16 border-b border-gray-200 dark:border-fiz-border">
+<div
+  class="flex md:flex-row flex-col bg-white dark:bg-fiz-surface w-full h-27 md:h-16 border-b border-gray-200 dark:border-fiz-border"
+>
   <!-- LOGO -->
   <div class="w-auto flex items-center gap-10 justify-between px-5">
-    <img [src]="isDarkMode ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg' " width="150" alt="" />
-    <!-- <i class="pi pi-arrow-left bg-fiz-primary text-white shadow hover:  p-2 rounded-full"></i> -->
-    <div class="">
-      <button
-        pButton
-        class="transition-all duration-300 flex items-center justify-center w-10 h-10"
-        (click)="clickToggleSidebar()"
-        [rounded]="true"
-      >
-        <i
-          class="pi pi-arrow-left transition-transform duration-300 dark:text-black"
-          [ngClass]="isSidebarOpen ? 'rotate-0' : 'rotate-180'"
-        ></i>
-      </button>
-    </div>
+    <img [src]="isDarkMode ? './fiz/logo-full-white.svg' : './fiz/logo-full.svg'" width="150" alt="FIZ" />
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      class="w-10 h-10"
+      [text]="true"
+      [rounded]="true"
+      [attr.aria-label]="isSidebarOpen ? 'Ocultar menú' : 'Mostrar menú'"
+      (click)="clickToggleSidebar()"
+    >
+      <i
+        class="pi pi-arrow-left transition-transform duration-300"
+        [ngClass]="isSidebarOpen ? 'rotate-0' : 'rotate-180'"
+      ></i>
+    </button>
   </div>
 
   <hr class="text-fiz-primary opacity-10 md:hidden dark:opacity-20" />
 
-  <!-- INFO USERS -->
-  <div class="flex gap-3 justify-end items-center flex-1 px-5 text-black dark:text-fiz-text">
+  <!-- USUARIO -->
+  <div class="flex gap-2 justify-end items-center flex-1 px-5">
     <button
       pButton
       type="button"
       class="w-10 h-10"
+      severity="secondary"
       [rounded]="true"
       [text]="true"
       [icon]="isDarkMode ? 'pi pi-sun' : 'pi pi-moon'"
       [attr.aria-label]="isDarkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
       (click)="toggleTheme()"
     ></button>
-    <i class="pi pi-user"></i>
-    <p class="font-bold text-lg">{{getName()}}</p>
-    <i (click)="menu.toggle($event)" class="pi pi-angle-down cursor-pointer hover:text-fiz-primary dark:hover:text-fiz-primary"></i>
-    <p-menu #menu [model]="items"  [popup]="true" [appendTo]="'body'" />
+
+    <div class="shrink-0">
+      <button
+        type="button"
+        (click)="menu.toggle($event)"
+        aria-label="Menú de usuario"
+        class="flex cursor-pointer items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3 transition-colors hover:bg-gray-100 dark:hover:bg-fiz-elevated"
+      >
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-fiz-teal-dark text-xs font-bold text-white"
+          aria-hidden="true"
+        >
+          {{ getInitials() }}
+        </span>
+        <span class="hidden text-sm font-semibold text-gray-800 sm:block dark:text-fiz-text">{{ getName() }}</span>
+        <i class="pi pi-angle-down text-xs text-gray-400 dark:text-fiz-text-3"></i>
+      </button>
+      <p-menu #menu [model]="items" [popup]="true" [appendTo]="'body'" />
+    </div>
   </div>
 </div>

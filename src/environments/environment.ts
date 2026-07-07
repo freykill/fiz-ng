@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiBaseUrl: 'https://fizapi.myminiya.shop',
+  apiBaseUrl: 'http://localhost:3000',
 };
