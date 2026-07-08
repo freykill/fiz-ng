@@ -1,59 +1,83 @@
-# Fiz
+# FIZ — Controla tu dinero con claridad
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.2.
+Aplicación web de finanzas personales para gestionar cuentas, transacciones, categorías y presupuestos, con un panel de indicadores en tiempo real y modo claro/oscuro.
 
-## Development server
+Construida con **Angular 21** (standalone components + control-flow `@if`/`@for`), **PrimeNG 21** y **Tailwind CSS v4**, sobre un backend propio en Express + PostgreSQL con autenticación JWT.
 
-To start a local development server, run:
+<!-- Demo en vivo: reemplaza con tu URL pública -->
+<!-- **Demo:** https://tu-dominio.com  ·  Cuenta de prueba disponible desde el botón "Entrar como demo" -->
 
-```bash
-ng serve
-```
+## Funcionalidades
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Dashboard** con resumen de balances, ingresos/gastos y métricas por período.
+- **Cuentas** — múltiples cuentas con balance que se ajusta automáticamente según los movimientos.
+- **Transacciones** — ingresos, gastos y transferencias entre cuentas, con filtros por tipo, cuenta, categoría y rango de fechas.
+- **Categorías** — organización de gastos e ingresos.
+- **Presupuestos** — control de gasto por categoría.
+- **Perfil de usuario** — datos de cuenta y preferencias.
+- **Exportación a CSV** compatible con Excel (BOM UTF-8).
+- **Autenticación JWT** con refresh token automático e inicio de sesión demo.
+- **Modo claro/oscuro** con sistema de tokens de diseño propio (FIZ).
 
-## Code scaffolding
+## Stack técnico
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Área | Tecnología |
+| --- | --- |
+| Framework | Angular 21 (standalone, señales, control-flow) |
+| UI | PrimeNG 21 + PrimeIcons |
+| Estilos | Tailwind CSS v4 + tokens de diseño FIZ |
+| Estado / datos | RxJS (streams reactivos con `BehaviorSubject` + `switchMap`) |
+| Testing | Vitest |
+| Backend | Express + TypeScript + Sequelize + PostgreSQL (repositorio aparte) |
+| Despliegue | Docker multi-stage + Nginx |
 
-```bash
-ng generate component component-name
-```
+## Requisitos
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- Node.js 20+
+- npm 11+
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Puesta en marcha
 
 ```bash
-ng test
+# Instalar dependencias
+npm install
+
+# Servidor de desarrollo (http://localhost:4200)
+npm start
 ```
 
-## Running end-to-end tests
+La app espera el backend en la URL definida en `src/environments/environment.ts`
+(`http://localhost:3000` por defecto). Ajusta `apiBaseUrl` según tu entorno.
 
-For end-to-end (e2e) testing, run:
+## Scripts
 
 ```bash
-ng e2e
+npm start        # servidor de desarrollo
+npm run build    # build de producción → dist/Fiz/browser
+npm test         # tests unitarios con Vitest
+npm run watch    # build en modo watch (desarrollo)
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Estructura del proyecto
 
-## Additional Resources
+```
+src/app/
+├── core/            # servicios, guards, interceptores, modelos comunes
+├── features/
+│   ├── auth/        # login, registro, layout de autenticación
+│   └── business/    # dashboard, cuentas, transacciones, categorías, presupuestos
+└── shared/          # componentes reutilizables (page-header, data-panel, etc.)
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Despliegue
+
+El proyecto incluye un `Dockerfile` multi-stage que compila la app y la sirve con Nginx:
+
+```bash
+docker build -t fiz-frontend .
+docker run -d -p 80:80 fiz-frontend
+```
+
+---
+
+Proyecto personal desarrollado por Fabricio Diaz.

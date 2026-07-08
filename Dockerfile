@@ -15,6 +15,6 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# ⚠️ Cambia TU_APP por el nombre real dentro de dist/
+# Copia el build de producción (dist/Fiz/browser) al directorio de Nginx
 COPY --from=build /app/dist/Fiz/browser /usr/share/nginx/html
 EXPOSE 80
