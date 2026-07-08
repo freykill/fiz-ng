@@ -1,77 +1,103 @@
-# FIZ — Controla tu dinero con claridad
+<div align="center">
 
-Aplicación web de finanzas personales para gestionar cuentas, transacciones, categorías y presupuestos, con un panel de indicadores en tiempo real y modo claro/oscuro.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/fiz/logo-full-white.svg">
+  <img src="public/fiz/logo-full.svg" alt="FIZ" width="170">
+</picture>
 
-Construida con **Angular 21** (standalone components + control-flow `@if`/`@for`), **PrimeNG 21** y **Tailwind CSS v4**, sobre un backend propio en Express + PostgreSQL con autenticación JWT.
+### Controla tu dinero con claridad
 
-<!-- Demo en vivo: reemplaza con tu URL pública -->
-<!-- **Demo:** https://tu-dominio.com  ·  Cuenta de prueba disponible desde el botón "Entrar como demo" -->
+Finanzas personales en una sola vista: cuentas, transacciones, categorías y presupuestos, con un panel de indicadores en tiempo real y modo claro/oscuro.
 
-## Funcionalidades
+![Angular](https://img.shields.io/badge/Angular-161616?style=flat-square&logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-161616?style=flat-square&logo=typescript&logoColor=white)
+![PrimeNG](https://img.shields.io/badge/PrimeNG-161616?style=flat-square&logo=primeng&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-161616?style=flat-square&logo=tailwindcss&logoColor=white)
+![RxJS](https://img.shields.io/badge/RxJS-161616?style=flat-square&logo=reactivex&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-161616?style=flat-square&logo=vitest&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-161616?style=flat-square&logo=docker&logoColor=white)
 
-- **Dashboard** con resumen de balances, ingresos/gastos y métricas por período.
-- **Cuentas** — múltiples cuentas con balance que se ajusta automáticamente según los movimientos.
-- **Transacciones** — ingresos, gastos y transferencias entre cuentas, con filtros por tipo, cuenta, categoría y rango de fechas.
-- **Categorías** — organización de gastos e ingresos.
-- **Presupuestos** — control de gasto por categoría.
-- **Perfil de usuario** — datos de cuenta y preferencias.
-- **Exportación a CSV** compatible con Excel (BOM UTF-8).
-- **Autenticación JWT** con refresh token automático e inicio de sesión demo.
-- **Modo claro/oscuro** con sistema de tokens de diseño propio (FIZ).
+</div>
 
-## Stack técnico
+<!--
+  Sugerencia: agrega una captura del dashboard aquí para que el README luzca mucho más.
+  Guárdala en docs/ y descomenta:
 
-| Área | Tecnología |
+  <p align="center">
+    <img src="docs/dashboard.png" alt="Dashboard de FIZ" width="820">
+  </p>
+-->
+
+## Sobre el proyecto
+
+FIZ es una aplicación de finanzas personales pensada para registrar movimientos de
+dinero de forma rápida y entender en qué se va el mes. El frontend consume una API
+propia (Express + PostgreSQL) con autenticación JWT; toda la lógica de balances y
+reglas de negocio vive en el backend, y la interfaz se concentra en una experiencia
+limpia, reactiva y con soporte real de tema claro/oscuro.
+
+## Características
+
+- **Dashboard** con balances consolidados, ingresos/gastos y métricas por período.
+- **Cuentas** múltiples cuyo saldo se ajusta automáticamente con cada movimiento.
+- **Transacciones** de ingreso, gasto y transferencia, filtrables por tipo, cuenta,
+  categoría y rango de fechas.
+- **Categorías** para clasificar ingresos y gastos.
+- **Presupuestos** por categoría para controlar el gasto.
+- **Exportación a CSV** compatible con Excel (BOM UTF-8, acentos correctos).
+- **Autenticación JWT** con refresh token automático e inicio de sesión de demostración.
+- **Tema claro/oscuro** sobre un sistema de tokens de diseño propio.
+
+## Stack
+
+| Capa | Tecnologías |
 | --- | --- |
-| Framework | Angular 21 (standalone, señales, control-flow) |
-| UI | PrimeNG 21 + PrimeIcons |
-| Estilos | Tailwind CSS v4 + tokens de diseño FIZ |
-| Estado / datos | RxJS (streams reactivos con `BehaviorSubject` + `switchMap`) |
+| Framework | Angular 21 — standalone components, señales y control-flow (`@if` / `@for`) |
+| UI | PrimeNG 21 · PrimeIcons |
+| Estilos | Tailwind CSS v4 · tokens de diseño FIZ |
+| Reactividad | RxJS (`BehaviorSubject` + `switchMap` para streams de datos) |
 | Testing | Vitest |
-| Backend | Express + TypeScript + Sequelize + PostgreSQL (repositorio aparte) |
-| Despliegue | Docker multi-stage + Nginx |
+| Backend | Express · TypeScript · Sequelize · PostgreSQL *(repositorio aparte)* |
+| Entrega | Docker multi-stage · Nginx |
 
-## Requisitos
+## Instalación
 
-- Node.js 20+
-- npm 11+
-
-## Puesta en marcha
+Requiere **Node.js 20+** y **npm 11+**.
 
 ```bash
-# Instalar dependencias
+git clone <url-del-repo>
+cd fiz-ng
 npm install
-
-# Servidor de desarrollo (http://localhost:4200)
 npm start
 ```
 
-La app espera el backend en la URL definida en `src/environments/environment.ts`
-(`http://localhost:3000` por defecto). Ajusta `apiBaseUrl` según tu entorno.
+La app queda disponible en `http://localhost:4200`. Espera el backend en la URL
+definida en `src/environments/environment.ts` (`http://localhost:3000` por defecto);
+ajusta `apiBaseUrl` según tu entorno.
 
 ## Scripts
 
-```bash
-npm start        # servidor de desarrollo
-npm run build    # build de producción → dist/Fiz/browser
-npm test         # tests unitarios con Vitest
-npm run watch    # build en modo watch (desarrollo)
-```
+| Comando | Descripción |
+| --- | --- |
+| `npm start` | Servidor de desarrollo con recarga en caliente |
+| `npm run build` | Build de producción en `dist/Fiz/browser` |
+| `npm test` | Tests unitarios con Vitest |
+| `npm run watch` | Build incremental en modo watch |
 
-## Estructura del proyecto
+## Estructura
 
 ```
 src/app/
-├── core/            # servicios, guards, interceptores, modelos comunes
-├── features/
-│   ├── auth/        # login, registro, layout de autenticación
-│   └── business/    # dashboard, cuentas, transacciones, categorías, presupuestos
-└── shared/          # componentes reutilizables (page-header, data-panel, etc.)
+├─ core/        Servicios, guards, interceptores y modelos compartidos
+├─ features/
+│  ├─ auth/     Login, registro y layout de autenticación
+│  └─ business/ Dashboard, cuentas, transacciones, categorías y presupuestos
+└─ shared/      Componentes reutilizables (page-header, data-panel, …)
 ```
 
 ## Despliegue
 
-El proyecto incluye un `Dockerfile` multi-stage que compila la app y la sirve con Nginx:
+Incluye un `Dockerfile` multi-stage que compila la aplicación y la sirve con Nginx:
 
 ```bash
 docker build -t fiz-frontend .
@@ -80,4 +106,6 @@ docker run -d -p 80:80 fiz-frontend
 
 ---
 
-Proyecto personal desarrollado por Fabricio Diaz.
+<div align="center">
+  Desarrollado por <b>Fabricio Diaz</b>
+</div>
