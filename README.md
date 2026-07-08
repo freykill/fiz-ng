@@ -107,5 +107,5 @@ docker run -d -p 80:80 fiz-frontend
 ---
 
 <div align="center">
-  Desarrollado por <b>Fabricio Diaz</b>
+  Desarrollado por <b>Ivan Diaz</b>
 </div>
