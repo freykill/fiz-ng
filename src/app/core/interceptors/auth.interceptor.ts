@@ -1,8 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpEvent, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, catchError, filter, switchMap, take, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, filter, switchMap, take, tap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { SessionMonitorService } from '../services/session-monitor.service';
+import { environment } from '../../../environments/environment';
 
 const urlPublic = ['/auth/login', '/auth/refresh'];
 
@@ -16,6 +18,7 @@ export const authInterceptorFn: HttpInterceptorFn = (request, next) => {
 
   const authService = inject(AuthService);
   const router = inject(Router);
+  const monitor = inject(SessionMonitorService);
 
   if (urlPublic.some(url => request.url.includes(url))) {
     return next(request);
@@ -29,7 +32,10 @@ export const authInterceptorFn: HttpInterceptorFn = (request, next) => {
     });
   }
 
-  return next(authReq).pipe(
+  const retry = (newToken: string) =>
+    track(next(request.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } })), request, monitor, 'Reintento');
+
+  return track(next(authReq), request, monitor).pipe(
     catchError((error: HttpErrorResponse) => {
 
       if (error.status !== 401) {
@@ -41,25 +47,15 @@ export const authInterceptorFn: HttpInterceptorFn = (request, next) => {
         isRefreshing = true;
         refreshTokenSubject$.next(null); // Ponemos la sala de espera en "pausa"
 
-        const refreshToken = authService.getRefreshToken();
-
-        if (!refreshToken) {
+        if (!authService.getRefreshToken()) {
           return logoutAndRedirect(authService, router, error);
         }
 
-        return authService.refreshToken(refreshToken).pipe(
-          switchMap((resp: any) => {
+        return authService.renewSession().pipe(
+          switchMap((newToken) => {
             isRefreshing = false;
-            const newToken = resp?.data?.accessToken;
-
-            if (!newToken) throw new Error('No se recibió nuevo token');
-
-            authService.setNewAccessToken(newToken);
             refreshTokenSubject$.next(newToken);
-
-            return next(request.clone({
-              setHeaders: { Authorization: `Bearer ${newToken}` },
-            }));
+            return retry(newToken);
           }),
           catchError((refreshError) => {
             isRefreshing = false;
@@ -76,9 +72,7 @@ export const authInterceptorFn: HttpInterceptorFn = (request, next) => {
           if (newToken === 'REFRESH_FAILED') {
             return throwError(() => new Error('Refresh token falló'));
           }
-          return next(request.clone({
-            setHeaders: { Authorization: `Bearer ${newToken}` },
-          }));
+          return retry(newToken);
         })
       );
     })
@@ -90,4 +84,25 @@ function logoutAndRedirect(authService: AuthService, router: Router, error: any)
   authService.clearSession();
   router.navigate(['/auth/login']);
   return throwError(() => error);
+}
+
+/** Anota en la bitácora el resultado de cada petición. */
+function track(
+  response$: Observable<HttpEvent<unknown>>,
+  request: HttpRequest<unknown>,
+  monitor: SessionMonitorService,
+  prefix = '',
+): Observable<HttpEvent<unknown>> {
+  const path = request.url.replace(environment.apiBaseUrl, '').split('?')[0];
+  const label = `${prefix ? prefix + ': ' : ''}${request.method} ${path}`;
+
+  return response$.pipe(
+    tap({
+      next: (event) => {
+        if (event instanceof HttpResponse) monitor.log('ok', `${label} → ${event.status}`);
+      },
+      error: (error: HttpErrorResponse) =>
+        monitor.log(error.status === 401 ? 'warn' : 'error', `${label} → ${error.status}`),
+    }),
+  );
 }

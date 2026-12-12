@@ -5,10 +5,11 @@ import { ButtonDirective, ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { AuthService } from '../../../../core/services/auth.service';
 import { Router } from '@angular/router';
+import { SessionIndicatorComponent } from '../session-indicator/session-indicator';
 
 @Component({
   selector: 'app-toolbar',
-  imports: [ButtonDirective, ButtonModule, CommonModule, MenuModule],
+  imports: [ButtonDirective, ButtonModule, CommonModule, MenuModule, SessionIndicatorComponent],
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.css',
 })

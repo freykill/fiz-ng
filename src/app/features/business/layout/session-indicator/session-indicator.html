@@ -1,0 +1,68 @@
+<button
+  type="button"
+  class="flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-gray-100 dark:border-fiz-border dark:hover:bg-fiz-elevated"
+  [class]="tone()"
+  aria-label="Ver el estado de la sesión"
+  title="Estado de la sesión"
+  (click)="open.set(true)"
+>
+  <i class="pi pi-shield" aria-hidden="true"></i>
+  <span class="font-mono tabular-nums">{{ countdown() }}</span>
+</button>
+
+<p-drawer
+  header="Seguridad de la sesión"
+  position="right"
+  styleClass="!w-full sm:!w-[28rem]"
+  [visible]="open()"
+  (visibleChange)="open.set($event)"
+  [appendTo]="'body'"
+>
+  <div class="flex flex-col gap-6 text-sm">
+    <section>
+      <h3 class="mb-2 font-bold">Access token</h3>
+      <p class="mb-2">
+        Vence en <span class="font-mono font-bold" [class]="tone()">{{ countdown() }}</span> · renovaciones en esta
+        visita: <strong>{{ monitor.renewals() }}</strong>
+      </p>
+      <pre
+        class="overflow-x-auto rounded-lg bg-gray-100 p-3 text-xs dark:bg-fiz-elevated"
+      >{{ header() | json }}
+{{ payload() | json }}</pre>
+      <p class="mt-2 text-xs opacity-70">
+        JWT de 15 minutos. Su contenido es legible por cualquiera; lo que impide falsificarlo es la firma.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-2">
+      <h3 class="font-bold">Probar</h3>
+      <button type="button" class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-left font-medium hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-fiz-border dark:hover:bg-fiz-elevated" [disabled]="busy()" (click)="forceRenewal()">
+        <i class="pi pi-refresh"></i> Renovar el token ahora
+      </button>
+      <button type="button" class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-left font-medium hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-fiz-border dark:hover:bg-fiz-elevated" [disabled]="busy()" (click)="simulateExpiredToken()">
+        <i class="pi pi-clock"></i> Simular un token inválido
+      </button>
+      <button type="button" class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-left font-medium hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-fiz-border dark:hover:bg-fiz-elevated" [disabled]="busy() || !monitor.usedRefreshToken()" (click)="reuseOldToken()">
+        <i class="pi pi-replay"></i> Reusar un refresh token viejo
+      </button>
+      @if (!monitor.usedRefreshToken()) {
+        <p class="text-xs opacity-70">Para reusar uno viejo, primero renueva el token.</p>
+      }
+    </section>
+
+    <section>
+      <h3 class="mb-2 font-bold">Actividad</h3>
+      <ul class="flex flex-col gap-2" aria-live="polite">
+        @for (event of monitor.events(); track event.id) {
+          <li class="flex items-start gap-2">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" [class]="dot[event.kind]" aria-hidden="true"></span>
+            <span class="font-mono text-xs opacity-60">{{ event.time | date: 'HH:mm:ss' }}</span>
+            <span class="min-w-0 wrap-break-word">{{ event.text }}</span>
+          </li>
+        } @empty {
+          <li class="opacity-60">Todavía no hay actividad. Navega por la app o usa los botones.</li>
+        }
+      </ul>
+    </section>
+  </div>
+</p-drawer>
