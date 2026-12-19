@@ -100,9 +100,25 @@ src/app/
 Incluye un `Dockerfile` multi-stage que compila la aplicación y la sirve con Nginx:
 
 ```bash
-docker build -t fiz-frontend .
+docker build -t fiz-frontend .                                  # production (por defecto)
+docker build --build-arg CONFIGURATION=dev -t fiz-frontend .    # apunta a la API de desarrollo
 docker run -d -p 80:80 fiz-frontend
 ```
+
+### Despliegue automático (GitHub Actions + runner self-hosted)
+
+La URL del backend se **incrusta al compilar**, así que cada entorno se compila con su configuración:
+
+| Rama      | Workflow          | Servidor (etiqueta del runner) | Configuración | API (`apiBaseUrl`)                      |
+| --------- | ----------------- | ------------------------------ | ------------- | --------------------------------------- |
+| `develop` | `deploy-dev.yml`  | homelab (`homelab`)            | `dev`         | `https://api-dev.egeek.shop/fiz`        |
+| `main`    | `deploy-prod.yml` | VPS (`vps`)                    | `production`  | la de `src/environments/environment.prod.ts` |
+
+Ambos usan el mismo `compose.yml`. El contenedor `fiz-ng` no publica puertos: un proxy Caddy lo expone
+por nombre de dominio (`fiz-dev.egeek.shop` en desarrollo). También se pueden lanzar a mano desde
+**Actions → Run workflow**.
+
+El backend debe tener el origen del frontend en su `CORS_ORIGIN`.
 
 ---
 
